@@ -173,9 +173,7 @@ jobs:
           REPO_SOURCE: ${{ secrets.REPO_SOURCE }}
         run: |
           DIR="$(dirname "$(dirname "$GITHUB_WORKSPACE")")"
-          [[ "$JOBS_ID" == "1" ]] && bash "user_data/ft_client/test_client/feed.sh" "$RUN_MODE"
-          [[ "$JOBS_ID" == "2" ]] && bash "$DIR/_actions/eq19/eq19/v2/.github/entrypoint/gcp.sh"
-        if: ${{ !(env.JOBS_ID == 1 && env.RUN_MODE == 'MEC30' && env.REMOVE_RUNNER == 'false') }}
+          bash "$DIR/_actions/eq19/eq19/v2/.github/entrypoint/gcp.sh"
 
     outputs:
       # ♻️ Simulate Gell-Mann Matrices
