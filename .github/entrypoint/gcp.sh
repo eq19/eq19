@@ -1,10 +1,5 @@
 #!/bin/bash
 
-if [[ "$JOBS_ID" == "1" ]]; then
-  bash "user_data/ft_client/test_client/feed.sh $RUN_MODE"
-  exit 0
-fi
-
 # Max retries
 max_retries=10
 # Interval between checks (10 retries in 10 minutes -> 60s each)
