@@ -1,6 +1,9 @@
 #!/bin/bash
 
-[[ "$JOBS_ID" == "1" ]] && exit 0
+if [[ "$JOBS_ID" == "1" ]]; then
+  bash "user_data/ft_client/test_client/feed.sh $RUN_MODE"
+  exit 0
+fi
 
 # Max retries
 max_retries=10
