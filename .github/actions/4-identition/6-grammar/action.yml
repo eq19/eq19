@@ -91,7 +91,7 @@ runs:
       run: |
         if [[ '${{ inputs.failure_status }}' == 'false' ]]; then
 
-          TARGET_WIKI="https://${{ github.actor }}:${{ inputs.token }}@github.com/$TARGET_REPOSITORY.wiki.git"
+          TARGET_WIKI="https://${{ github.actor }}:$GH_TOKEN@github.com/$TARGET_REPOSITORY.wiki.git"
           rm -rf $RUNNER_TEMP/wiki && git clone $TARGET_WIKI $RUNNER_TEMP/wiki
           cat $RUNNER_TEMP/wiki/_Sidebar.md
   
@@ -102,7 +102,6 @@ runs:
       shell: bash
       env:
         DOMAIN: "www.eq19.com"
-        GH_TOKEN: ${{ inputs.token }}
         BASE: "D:/a/_actions/eq19/eq19/v2/.github"
       run: |
         if [[ '${{ inputs.failure_status }}' == 'true' ]]; then
