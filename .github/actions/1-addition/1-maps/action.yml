@@ -8,13 +8,6 @@ branding:
   color: 'red'
 
 inputs:
-  id:
-    description: The deploy id
-    required: false
-  run_id:
-    description: 'The run_id'
-    default: ${{ github.run_id }}
-    required: false
   hub_username:
     description: Username for Docker Hub
     default: ${{ github.actor }}
