@@ -59,10 +59,6 @@ inputs:
   token:
     description: 'The deploy token'
     required: false
-  repository:
-    description: 'The deploy repository'
-    default: ${{ github.repository }}
-    required: false
   api_key:
     description: The key of api application
     required: true
@@ -191,15 +187,15 @@ runs:
         skipContainerUserIdUpdate: true
         imageName: ${{ inputs.image_name }}
         configFile: _site/.devcontainer.json
-        #runCmd: bash user_data/ft_client/test_client/feed.sh
         push: ${{ env.REMOVE_RUNNER == 'true' && 'always' || 'never' }}
-        env: |
-          ID=${{ env.ID }}
-          GH_TOKEN=${{ env.GH_TOKEN }}
-          REMOTE_REPO=${{ inputs.repository }}
-          REMOVE_RUNNER=${{ env.REMOVE_RUNNER }}
-          BYPASS_LEXERING=${{ env.BYPASS_LEXERING }}
-          TARGET_REPOSITORY=${{ env.TARGET_REPOSITORY }}
+        #runCmd: bash user_data/ft_client/test_client/feed.sh
+        #env: |
+          #ID=${{ env.ID }}
+          #GH_TOKEN=${{ env.GH_TOKEN }}
+          #REMOTE_REPO=${{ env.REPO_NAME }}
+          #REMOVE_RUNNER=${{ env.REMOVE_RUNNER }}
+          #BYPASS_LEXERING=${{ env.BYPASS_LEXERING }}
+          #TARGET_REPOSITORY=${{ env.TARGET_REPOSITORY }}
           
     - name: 🪂 Remove existing images
       if: env.REMOVE_RUNNER == 'true'
