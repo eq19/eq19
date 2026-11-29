@@ -21,40 +21,6 @@ inputs:
   image_name:
     description: "Name for the container to be created. Example: nginx"
     required: false
-  image_tag:
-    description: Tag to use for the new image
-    required: true
-  dockerfile_path:
-    description: Path to the dockerfile from which to build the image
-    required: true
-  build_args:
-    description: Build args
-    required: false
-    default: ""
-  docker_hub_repo_short_description:
-    description: Short description text for the docker hub repo
-    required: true
-  docker_hub_repo_readme_file_path:
-    description: |
-      Path of the md file which will be used as the docker hub repo readme
-    required: true
-  cache_src:
-    description: Path for the docker cache source
-    required: false
-    default: /tmp/.buildx-cache
-  cache_dest:
-    description: Path for the docker cache destination
-    required: false
-    default: /tmp/.buildx-cache-new
-  provider:
-    description: 'The deploy provider'
-    required: true
-  owner:
-    description: 'The deploy owner'
-    required: false
-  token:
-    description: 'The deploy token'
-    required: false
   action_path:
     description: 'The action path'
     required: false
