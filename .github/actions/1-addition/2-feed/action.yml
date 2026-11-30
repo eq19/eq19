@@ -22,7 +22,6 @@ inputs:
     required: true
   image_name:
     description: Tag to use for the new image
-    default: ${{ github.action_repository }}
     required: true
 
 outputs:
