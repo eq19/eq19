@@ -139,7 +139,7 @@ jobs:
           PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
           REPO_SOURCE: ${{ secrets.REPO_SOURCE }}
           WARNING_TOKEN: ${{ secrets.WARNING_TOKEN }}
-       run: |
+        run: |
           DIR="$(dirname "$(dirname "$GITHUB_WORKSPACE")")"
           bash "$DIR/_actions/eq19/eq19/v2/.github/entrypoint/gcp.sh"
         if: ${{ !(env.RUN_MODE == 'MEC30' && env.BYPASS_LEXERING == 'true') }}
