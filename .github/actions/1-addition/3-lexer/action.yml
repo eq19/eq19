@@ -8,13 +8,6 @@ branding:
   color: 'green'
 
 inputs:
-  id:
-    description: The deploy id
-    required: false
-  hub_username:
-    description: Username for Docker Hub
-    default: ${{ github.actor }}       
-    required: true
   hub_password:
     description: Docker Hub authentication token
     required: true
