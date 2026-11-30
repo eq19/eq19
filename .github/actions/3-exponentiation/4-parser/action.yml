@@ -26,6 +26,12 @@ inputs:
   chat_id:
     description: The telegram chat id
     required: true
+  pauli_sum:
+    description: 'The pre-build configuration'
+    required: true
+  failure_status:
+    description: 'The deploy branch'
+    required: false
 
 outputs:
   all_outputs:
