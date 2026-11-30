@@ -215,9 +215,6 @@ jobs:
         uses: eq19/syntax@v2
         id: eval-syntax
         with:
-          token: ${{ secrets.ACCESS_TOKEN }}
-          api_key: ${{ secrets.ACCESS_API }}
-          api_secret: ${{ secrets.ACCESS_KEY }}
           credentials: ${{ secrets.GCP_CREDENTIALS }}
           pauli_sum: ${{ toJSON(steps.set-parser.outputs) }}
           failure_status: ${{ contains(steps.set-parser.conclusion, 'failure') ||
