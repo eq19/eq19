@@ -8,9 +8,9 @@ branding:
   color: 'red'
 
 inputs:
-  action_path:
-    description: Path to the dockerfile from which to build the image
-    required: true
+  failure_status:
+    description: 'The deploy branch'
+    required: false
 
 outputs:
   all_outputs:
