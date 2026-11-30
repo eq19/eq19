@@ -1,20 +1,5 @@
 name: Freqtrade Matrix Jobs
 run-name: "Freqtrade Matrix: ${{ inputs.RUN_MODE }} (${{ vars.SCORE }})"
-run-name: >
-  Freqtrade Matrix: ${{
-    format('{0}{1}',
-      inputs.RUN_MODE != 'false' && inputs.RUN_MODE || 'Hyperopt',
-      inputs.REDUCE_EPOCH == '2' && '¹' ||
-      inputs.REDUCE_EPOCH == '4' && '²' ||
-      inputs.REDUCE_EPOCH == '8' && '³' ||
-      inputs.REDUCE_EPOCH == '16' && '⁴' ||
-      inputs.REDUCE_EPOCH == '32' && '⁵' ||
-      inputs.REDUCE_EPOCH == '64' && '⁶' ||
-      inputs.REDUCE_EPOCH == '128' && '⁷' ||
-      inputs.REDUCE_EPOCH == '256' && '⁸' ||
-      inputs.REDUCE_EPOCH == '512' && '⁹' || ''
-    )
-  }}
 
 on:
   workflow_dispatch:
