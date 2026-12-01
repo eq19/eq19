@@ -1,7 +1,19 @@
 name: Freqtrade Matrix Jobs
 run-name: >
-  Freqtrade Matrix: ${{ inputs.RUN_MODE }} (${{ vars.SCORE }})
-
+  Freqtrade Matrix: ${{
+    format('{0}{1}', inputs.RUN_MODE,
+      fromJson(inputs.MATRIX_JSON).reduce_epoch == 2 && '¹' ||
+      fromJson(inputs.MATRIX_JSON).reduce_epoch == 4 && '²' ||
+      fromJson(inputs.MATRIX_JSON).reduce_epoch == 8 && '³' ||
+      fromJson(inputs.MATRIX_JSON).reduce_epoch == 16 && '⁴' ||
+      fromJson(inputs.MATRIX_JSON).reduce_epoch == 32 && '⁵' ||
+      fromJson(inputs.MATRIX_JSON).reduce_epoch == 64 && '⁶' ||
+      fromJson(inputs.MATRIX_JSON).reduce_epoch == 128 && '⁷' ||
+      fromJson(inputs.MATRIX_JSON).reduce_epoch == 256 && '⁸' ||
+      fromJson(inputs.MATRIX_JSON).reduce_epoch == 512 && '⁹' || ''
+    )
+  }} (${{ vars.SCORE }})
+  
 on:
   workflow_dispatch:
     inputs:
