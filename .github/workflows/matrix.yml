@@ -1,5 +1,6 @@
 name: Freqtrade Matrix Jobs
-run-name: "Freqtrade Matrix: ${{ inputs.RUN_MODE }} (${{ vars.SCORE }})"
+run-name: >
+  Freqtrade Matrix: ${{ inputs.RUN_MODE }} (${{ vars.SCORE }})
 
 on:
   workflow_dispatch:
