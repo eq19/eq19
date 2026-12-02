@@ -60,7 +60,7 @@ runs:
           fi
           
           # Check if runner is offline or marked for removal
-          if [[ "$STATUS" == "offline" || "$REMOVE_RUNNER" == "true" ]]; then
+          if [[ "$REMOVE_RUNNER" == "true" ]]; then
             export "RUNNER_STATUS=$STATUS"
             gh variable set RERUN_RUNNER --body "true"
             
