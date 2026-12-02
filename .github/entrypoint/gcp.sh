@@ -57,17 +57,18 @@ done
 echo "Condition not fulfilled after $max_retries checks ❌"
 
 HEADER="Accept: application/vnd.github+json"
+PARAMS_JSON=$(gh variable get PARAMS_JSON --repo "$REPO_NAME")
 REMOVE_REPOSITORY=$(gh variable get REMOVE_REPOSITORY --repo "$REPO_NAME")
 RESPONSE=$(gh api -H "${HEADER}" repos/$REMOVE_REPOSITORY/actions/runners)
 TOTAL_COUNT=$(echo "$RESPONSE" | jq '.total_count')
 STATUS=$(echo "$RESPONSE" | jq -r --arg NAME "$RUNNER_TITLE" '.runners[] | select(.name == $NAME).status')
 
 if [[ "$TOTAL_COUNT" -gt 0 && "$STATUS" != "offline" ]]; then
-  PARAMS_JSON=$(gh variable get PARAMS_JSON --repo "$REPO_NAME")
   gh variable set PARAMS_JSON --repo "$REMOVE_REPOSITORY" --body "$PARAMS_JSON"
   gh workflow run "main.yml" --repo "$REMOVE_REPOSITORY" --raw-field "RUN_MODE=Hyperopt"
 else
   SOURCE_REPOSITORY=$(gh variable get SOURCE_REPOSITORY --repo "$REPO_NAME")
+  gh variable set PARAMS_JSON --repo "$SOURCE_REPOSITORY" --body "$PARAMS_JSON"
   gh workflow run "main.yml" --repo "$SOURCE_REPOSITORY" --raw-field "RUN_MODE=MEC30" --raw-field "REMOVE_RUNNER=true"
 fi
 
