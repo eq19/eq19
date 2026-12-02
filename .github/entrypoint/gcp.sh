@@ -55,8 +55,19 @@ for ((i=1; i<=max_retries; i++)); do
 done
 
 echo "Condition not fulfilled after $max_retries checks ❌"
-SOURCE_REPOSITORY=$(gh variable get SOURCE_REPOSITORY --repo "$REPO_NAME")
-gh workflow run "main.yml" --repo "$SOURCE_REPOSITORY" --raw-field "RUN_MODE=MEC30" --raw-field "REMOVE_RUNNER=true"
+
+HEADER="Accept: application/vnd.github+json"
+REMOVE_REPOSITORY=$(gh variable get REMOVE_REPOSITORY --repo "$REPO_NAME")
+RESPONSE=$(gh api -H "${HEADER}" repos/$REMOVE_REPOSITORY/actions/runners)
+TOTAL_COUNT=$(echo "$RESPONSE" | jq '.total_count')
+STATUS=$(echo "$RESPONSE" | jq -r --arg NAME "$RUNNER_TITLE" '.runners[] | select(.name == $NAME).status')
+
+if [[ "$TOTAL_COUNT" -gt 0 && "$STATUS" != "offline" ]]; then
+  gh workflow run "main.yml" --repo "$REMOVE_REPOSITORY"
+else
+  SOURCE_REPOSITORY=$(gh variable get SOURCE_REPOSITORY --repo "$REPO_NAME")
+  gh workflow run "main.yml" --repo "$SOURCE_REPOSITORY" --raw-field "RUN_MODE=MEC30" --raw-field "REMOVE_RUNNER=true"
+fi
 
 echo "Canceling the current workflow..."
 gh run cancel $GITHUB_RUN_ID --repo "$REPO_NAME"
