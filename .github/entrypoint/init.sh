@@ -477,7 +477,6 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
 
 else
 
-  message="Update main.yml file"
   runner_temp="${RUNNER_TEMP//\\//}"
   workspace="${GITHUB_WORKSPACE//\\//}"
 
@@ -501,13 +500,14 @@ else
   echo -e "\n$hr\nENVIRONTMENT\n$hr" && printenv | sort
   echo -e "\n$hr\nWORKSPACE\n$hr" && ls -alR .
 
+  message="Update main.yml file"
   if [[ "$BYPASS_LEXERING" == "true" ]]; then
     sed -i 's/pages-build-deployment/pages-build/g' "$1"
     message="Rename pages-build-deployment to pages-build"
   fi
-  gh api --method PUT "repos/${TARGET_REPOSITORY}/contents/.github/workflows/main.yml" \
-    -f sha="$(gh api "repos/${TARGET_REPOSITORY}/contents/.github/workflows/main.yml" --jq '.sha')" \
-    -f message="$message" -f content="$(base64 -w0 "$1")" > /dev/null
+
+  repos="repos/${TARGET_REPOSITORY}/contents/.github/workflows/main.yml"
+  gh api --method PUT "$repos" -f message="$message" -f sha="$(gh api "$repos" --jq '.sha')" -f content="$(base64 -w0 "$1")" > /dev/null
 fi
 
 if [[ -z ${PASS} ]] || [[ "${PASS}" == "true" ]]; then
