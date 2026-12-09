@@ -128,11 +128,6 @@ if [[ "${JOBS_ID}" == "1" ]]; then
 
     echo -e "\n$hr\nWORKSPACE\n$hr" && ls -al .
 
-    # Fetch SHA, encode new content, and update in one step
-    gh api --method PUT /repos/${TARGET_REPOSITORY}/contents/.github/workflows/main.yml \
-      -f sha="$(gh api /repos/${TARGET_REPOSITORY}/contents/.github/workflows/main.yml --jq '.sha')" \
-      -f message="Update file" -f content="$(base64 -w0 .github/workflows/main.yml)" > /dev/null
-
   fi
 
 elif [[ "${JOBS_ID}" == "2" ]]; then
@@ -482,6 +477,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
 
 else
 
+  message="Update main.yml file"
   runner_temp="${RUNNER_TEMP//\\//}"
   workspace="${GITHUB_WORKSPACE//\\//}"
 
@@ -507,12 +503,11 @@ else
 
   if [[ "$BYPASS_LEXERING" == "true" ]]; then
     sed -i 's/pages-build-deployment/pages-build/g' "$1"
-    # Fetch SHA, encode new content, and update in one step
-    gh api --method PUT "repos/${TARGET_REPOSITORY}/contents/.github/workflows/main.yml" \
-      -f sha="$(gh api "repos/${TARGET_REPOSITORY}/contents/.github/workflows/main.yml" --jq '.sha')" \
-      -f message="Rename pages-build-deployment to pages-build" \
-      -f content="$(base64 -w0 "$1")" > /dev/null
+    message="Rename pages-build-deployment to pages-build"
   fi
+  gh api --method PUT "repos/${TARGET_REPOSITORY}/contents/.github/workflows/main.yml" \
+    -f sha="$(gh api "repos/${TARGET_REPOSITORY}/contents/.github/workflows/main.yml" --jq '.sha')" \
+    -f message="$message" -f content="$(base64 -w0 "$1")" > /dev/null
 fi
 
 if [[ -z ${PASS} ]] || [[ "${PASS}" == "true" ]]; then
