@@ -129,7 +129,7 @@ runs:
             echo "Created v0 branch and set it as default"
           fi
 
-          if [[ "$TARGET_REPOSITORY" != *"eq19/"* ]]; then
+          if [[ "RUN_MODE" == "MEC_30" && "$TARGET_REPOSITORY" != *"eq19/"* ]]; then
             # Unpublish existing GitHub Pages
             curl -s -X DELETE \
               -H "Authorization: token $GH_TOKEN" \
