@@ -501,7 +501,7 @@ else
   echo -e "\n$hr\nWORKSPACE\n$hr" && ls -alR .
 
   message="Update main.yml file"
-  if [[ "$BYPASS_LEXERING" == "true" ]]; then
+  if [[ "$RUN_MODE" != "MEC_30" || "$BYPASS_LEXERING" == "true" ]]; then
     sed -i 's/pages-build-deployment/pages-build/g' "$1"
     message="Rename pages-build-deployment to pages-build"
   fi
