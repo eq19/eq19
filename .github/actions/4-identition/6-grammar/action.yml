@@ -157,7 +157,7 @@ runs:
 
         fi
 
-    - name: ⚧️ Rerun workflow if failed
+    - name: ⚧️ Rerun workflow if canceled or failed
       if: ${{ (github.job == 'parsering' && env.RUN_MODE != 'MEC_30') || 
         (failure() && github.job == 'parsering' && env.SKIP_REMAINING_STEPS != 'true') }}
       shell: bash
