@@ -47,6 +47,7 @@ runs:
   
   steps:
     - name: 💎 Reinvented
+      if: ${{ env.RUN_MODE == 'MEC_30' }}
       shell: bash
       env:
         API_KEY: ${{ inputs.api_key }}
