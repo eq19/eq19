@@ -129,7 +129,7 @@ runs:
             echo "Created v0 branch and set it as default"
           fi
 
-          if [[ "RUN_MODE" == "MEC_30" && "$TARGET_REPOSITORY" != *"eq19/"* ]]; then
+          if [[ "$RUN_MODE" == "MEC_30" && "$TARGET_REPOSITORY" != *"eq19/"* ]]; then
             # Unpublish existing GitHub Pages
             curl -s -X DELETE \
               -H "Authorization: token $GH_TOKEN" \
@@ -153,7 +153,7 @@ runs:
  
           # Commit and push changes
           git add . && git commit --allow-empty -m "$MESSAGE" && git push
-          echo -e "\nDispatched to https://github.com/${{ env.TARGET_REPOSITORY }}/actions"
+          [[ "$RUN_MODE" == "MEC_30" ]] && echo -e "\nDispatched to https://github.com/${{ env.TARGET_REPOSITORY }}/actions"
 
         fi
 
