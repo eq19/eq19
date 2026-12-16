@@ -255,6 +255,13 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
     freqtrade_total_profit 8082 live
     TOTAL2=$TOTAL
 
+    if [[ "$RUN_MODE" != "MEC30" ]]; then
+      if [ -n "$TOTAL1" ] && [ $(echo "$TOTAL1 <= 0" | bc) -eq 1 ]; then
+        echo 'FREQTRADE_MODE=freqtrade_live' >> ${GITHUB_ENV}
+      fi
+      exit 0
+    fi
+    
     if [ -n "$TOTAL1" ] && [ -n "$TOTAL2" ] && \
       [ $(echo "$TOTAL1 > 0" | bc) -eq 1 ] && \
       [ $(echo "$TOTAL1 > $TOTAL2" | bc) -eq 1 ]; then
