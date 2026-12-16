@@ -60,12 +60,11 @@ dpkg -l | sort
 echo -e "\n$hr\nExecutables\n$hr"
 find ${PATH//:/ } -maxdepth 1 -executable | sort
 
-# Path to docker binary
-DOCKER=/mnt/disks/deeplearning/usr/bin/docker
-
+# Path to binary
 if [ -d /mnt/disks/deeplearning/usr/local/sbin ]; then
   
   echo -e "\n$hr\n"
+  PATH=/mnt/disks/deeplearning/usr/bin:$PATH
   find /mnt/disks/deeplearning -maxdepth 3 -executable | sort 
   
   echo -e "\n$hr\nDeepLearning Packages\n$hr"
@@ -100,16 +99,16 @@ if [ -d /mnt/disks/deeplearning/usr/local/sbin ]; then
   for ((i=1; i<=max_retries; i++)); do
     echo "Check $i of $max_retries..."
 
-    if $DOCKER ps --format '{{.Names}}' | grep -wq "^mydb$"; then
+    if docker ps --format '{{.Names}}' | grep -wq "^mydb$"; then
 
       echo -e "\n$hr\nDeepLearning Final Cloud\n$hr" && /mnt/disks/deeplearning/usr/bin/gcloud info
       echo -e "\n$hr\n" && /mnt/disks/deeplearning/usr/bin/gcloud info --run-diagnostics
   
-      echo -e "\n$hr\nDeepLearning Docker info\n$hr" && $DOCKER info
-      echo -e "\n$hr\n" && $DOCKER container ls -a
+      echo -e "\n$hr\nDeepLearning Docker info\n$hr" && docker info
+      echo -e "\n$hr\n" && docker container ls -a
 
       echo -e "\n$hr\nRestart mydb container\n$hr"
-      $DOCKER restart mydb
+      docker restart mydb
 
       echo "Waiting container stabilization..."
       sleep 20
