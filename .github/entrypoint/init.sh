@@ -260,7 +260,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
       [ $(echo "$TOTAL1 > $TOTAL2" | bc) -eq 1 ]; then
 
       if [[ "$RUN_MODE" != "MEC30" ]]; then
-        echo 'FREQTRADE_MODE=freqtrade_dry' >> ${GITHUB_ENV}
+        echo 'FREQTRADE_MODE=freqtrade_live' >> ${GITHUB_ENV}
         exit 0
       else
         echo "Dry-run is better than Live mode"
