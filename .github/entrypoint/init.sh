@@ -271,8 +271,8 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
             docker exec mydb mv /home/runner/data_dry_/models /home/runner/data_live/models
             docker exec mydb mv /home/runner/data_live_/models /home/runner/data_dry/models
 
-            #$DOCKER exec mydb bash -c "find /home/runner/data_dry/models -type f -exec sed -i 's/data_live/data_dry/g' {} +"
-            #$DOCKER exec mydb bash -c "find /home/runner/data_live/models -type f -exec sed -i 's/data_dry/data_live/g' {} +"
+            #docker exec mydb bash -c "find /home/runner/data_dry/models -type f -exec sed -i 's/data_live/data_dry/g' {} +"
+            #docker exec mydb bash -c "find /home/runner/data_live/models -type f -exec sed -i 's/data_dry/data_live/g' {} +"
           fi
 
           docker exec mydb bash -c 'for folder in /home/runner/tradesv3_dry.*; do mv "$folder" "${folder/tradesv3_dry/tradesv3_dry_}"; done'
@@ -314,7 +314,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
   DOCKER=/mnt/disks/deeplearning/usr/bin/docker
   GCLOUD=/mnt/disks/deeplearning/usr/bin/gcloud
   BASE64=/mnt/disks/deeplearning/usr/bin/base64
-  STATUS=$($DOCKER exec mydb supervisorctl status freqtrade_live)
+  STATUS=$(docker exec mydb supervisorctl status freqtrade_live)
   BASE_URL="https://raw.githubusercontent.com/eq19/maps/$MAP_BRANCH/user_data"
   PARAMS_URL="https://raw.githubusercontent.com/eq19/maps/$MAP_BRANCH/pythonCode/params.py"
 
