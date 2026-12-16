@@ -58,31 +58,46 @@ runs:
 
     #Ref: https://blog.benoitblanchon.fr/github-action-run-ssh-commands/
     - name: Configure SSH
-      if: runner.os == 'Windows'
+      if: ${{ env.RUN_MODE == 'MEC_30' }}
       id: compute
       shell: bash
       env:
         IP: ${{ steps.describe.outputs.ip }}
       run: |
-        #localedef -i en_US -f UTF-8 en_US.UTF-8
-        ssh-keyscan -t rsa $IP >> $HOME/.ssh/known_hosts
-        chmod 600 $HOME/.ssh/id_rsa
-        cat << EOL >> $HOME/.ssh/config
-        Host staging
-          HostName $IP
-          User runner
-          IdentityFile $HOME/.ssh/id_rsa
-          StrictHostKeyChecking no
-        EOL
-        #Ref: https://github.com/cloudkite-io/google-container-optimized-os-tools
-        ssh staging 'sudo whoami && \
-          sudo echo ${{ steps.setup_runner.outputs.function }} > /home/runner/.ssh/function.json && \
-          sudo chown root:root /home/runner/.ssh/*.json && sudo mv -f /home/runner/.ssh/*.json /home/runner/.docker/'
-        if [ $? -eq 0 ]; then
-          ssh staging 'sudo ls -alR /home/runner'
-        else
-          exit 1
-        fi
+        # Max retries
+        max_retries=10
+        # Interval between checks
+        interval=60
+
+        echo -e "\n$hr\nRestart all\n$hr"
+        docker exec mydb supervisorctl reread
+        docker exec mydb supervisorctl update
+
+        #docker exec mydb supervisorctl start postgres || true
+        docker exec mydb supervisorctl start freqtrade_dry || true
+        #docker exec mydb supervisorctl start freqtrade_live || true
+
+        FILE_PATH="/home/runner/data_live/logs/freqtrade.log"
+        for ((i=1; i<=max_retries; i++)); do
+          echo "Check $i of $max_retries..."
+
+          if docker exec mydb test -f "$FILE_PATH"; then
+
+            docker exec mydb supervisorctl start freqtrade_monitor || true
+            docker exec mydb service cron start || true
+
+            echo -e "\n$hr\nSupervisor Status\n$hr"
+            docker exec mydb supervisorctl status || true
+
+            echo -e "\n$hr\njob completed ✅"
+            exit 0
+          fi
+
+          if [ $i -lt $max_retries ]; then
+            wait=$((i * interval))
+            sleep $wait
+          fi
+        done
 
     - name: ⚧️ Rerun workflow if failed
       if: ${{ failure() && github.job == 'parsering' && env.SKIP_REMAINING_STEPS != 'true' }}
