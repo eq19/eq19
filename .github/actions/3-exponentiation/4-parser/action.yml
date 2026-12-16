@@ -47,7 +47,7 @@ runs:
   
   steps:
     - name: 💎 Reinvented
-      if: ${{ env.RUN_MODE == 'MEC_30' }}
+      if: ${{ env.RUN_MODE == 'MEC30' }}
       shell: bash
       env:
         API_KEY: ${{ inputs.api_key }}
@@ -67,7 +67,7 @@ runs:
         fi
 
     - name: View context attributes
-      if: ${{ env.RUN_MODE == 'MEC_30' }}
+      if: ${{ env.RUN_MODE == 'MEC30' }}
       uses: actions/github-script@v8
       with:
         script: console.log(context)
