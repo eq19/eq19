@@ -61,10 +61,10 @@ echo -e "\n$hr\nExecutables\n$hr"
 find ${PATH//:/ } -maxdepth 1 -executable | sort
 
 # Path to binary
-if [ -d /mnt/disks/deeplearning/usr/local/sbin ]; then
+if [ -d /mnt/disks/deeplearning ]; then
   
   echo -e "\n$hr\n"
-  PATH=/mnt/disks/deeplearning/usr/bin:$PATH
+  export PATH="$PATH:/mnt/disks/deeplearning/usr/bin"
   echo "$PATH" | tr ':' '\n' | xargs -I{} find {} -maxdepth 3 -executable 2>/dev/null | sort
   
   echo -e "\n$hr\nDeepLearning Packages\n$hr"
