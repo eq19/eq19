@@ -259,40 +259,35 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
       [ $(echo "$TOTAL1 > 0" | bc) -eq 1 ] && \
       [ $(echo "$TOTAL1 > $TOTAL2" | bc) -eq 1 ]; then
 
-      if [[ "$RUN_MODE" != "MEC30" ]]; then
-        echo 'FREQTRADE_MODE=freqtrade_live' >> ${GITHUB_ENV}
-        exit 0
-      else
-        echo "Dry-run is better than Live mode"
-        docker exec mydb mv /home/runner/data_dry /home/runner/data_dry_
-        docker exec mydb mv /home/runner/data_live /home/runner/data_live_
-        docker exec mydb mv /home/runner/data_dry_ /home/runner/data_live
-        docker exec mydb mv /home/runner/data_live_ /home/runner/data_dry
+      echo "Dry-run is better than Live mode"
+      docker exec mydb mv /home/runner/data_dry /home/runner/data_dry_
+      docker exec mydb mv /home/runner/data_live /home/runner/data_live_
+      docker exec mydb mv /home/runner/data_dry_ /home/runner/data_live
+      docker exec mydb mv /home/runner/data_live_ /home/runner/data_dry
 
-        # Directory "models" need to remain its zip files
-        if docker exec mydb test -d "/home/runner/data_dry/models"; then
-          docker exec mydb mv /home/runner/data_dry/models /home/runner/data_dry_/models
-          docker exec mydb mv /home/runner/data_live/models /home/runner/data_live_/models
-          docker exec mydb mv /home/runner/data_dry_/models /home/runner/data_live/models
-          docker exec mydb mv /home/runner/data_live_/models /home/runner/data_dry/models
+      # Directory "models" need to remain its zip files
+      if docker exec mydb test -d "/home/runner/data_dry/models"; then
+        docker exec mydb mv /home/runner/data_dry/models /home/runner/data_dry_/models
+        docker exec mydb mv /home/runner/data_live/models /home/runner/data_live_/models
+        docker exec mydb mv /home/runner/data_dry_/models /home/runner/data_live/models
+        docker exec mydb mv /home/runner/data_live_/models /home/runner/data_dry/models
 
-          #docker exec mydb bash -c "find /home/runner/data_dry/models -type f -exec sed -i 's/data_live/data_dry/g' {} +"
-          #docker exec mydb bash -c "find /home/runner/data_live/models -type f -exec sed -i 's/data_dry/data_live/g' {} +"
-        fi
-
-        docker exec mydb bash -c 'for folder in /home/runner/tradesv3_dry.*; do mv "$folder" "${folder/tradesv3_dry/tradesv3_dry_}"; done'
-        docker exec mydb bash -c 'for folder in /home/runner/tradesv3_live.*; do mv "$folder" "${folder/tradesv3_live/tradesv3_live_}"; done'
-        docker exec mydb bash -c 'for folder in /home/runner/tradesv3_dry_.*; do mv "$folder" "${folder/tradesv3_dry_/tradesv3_live}"; done'
-        docker exec mydb bash -c 'for folder in /home/runner/tradesv3_live_.*; do mv "$folder" "${folder/tradesv3_live_/tradesv3_dry}"; done'
-      else
-        echo "Dry-run is not better than Live mode"
-        docker exec mydb bash -c 'rm -rf /home/runner/data_dry /home/runner/tradesv3_dry.*'
-        docker exec mydb bash -c 'freqtrade create-userdir --userdir /home/runner/data_dry 2>/dev/null'
-        docker exec mydb bash -c 'rm -rf /home/runner/data_dry/freqaimodels /home/runner/data_dry/ft_client'
-        docker exec mydb bash -c 'cp -a /home/runner/user_data/freqaimodels /home/runner/data_dry/'
-        docker exec mydb bash -c 'cp -a /home/runner/user_data/ft_client /home/runner/data_dry/'
+        #docker exec mydb bash -c "find /home/runner/data_dry/models -type f -exec sed -i 's/data_live/data_dry/g' {} +"
+        #docker exec mydb bash -c "find /home/runner/data_live/models -type f -exec sed -i 's/data_dry/data_live/g' {} +"
       fi
-    fi     
+
+      docker exec mydb bash -c 'for folder in /home/runner/tradesv3_dry.*; do mv "$folder" "${folder/tradesv3_dry/tradesv3_dry_}"; done'
+      docker exec mydb bash -c 'for folder in /home/runner/tradesv3_live.*; do mv "$folder" "${folder/tradesv3_live/tradesv3_live_}"; done'
+      docker exec mydb bash -c 'for folder in /home/runner/tradesv3_dry_.*; do mv "$folder" "${folder/tradesv3_dry_/tradesv3_live}"; done'
+      docker exec mydb bash -c 'for folder in /home/runner/tradesv3_live_.*; do mv "$folder" "${folder/tradesv3_live_/tradesv3_dry}"; done'
+    else
+      echo "Dry-run is not better than Live mode"
+      docker exec mydb bash -c 'rm -rf /home/runner/data_dry /home/runner/tradesv3_dry.*'
+      docker exec mydb bash -c 'freqtrade create-userdir --userdir /home/runner/data_dry 2>/dev/null'
+      docker exec mydb bash -c 'rm -rf /home/runner/data_dry/freqaimodels /home/runner/data_dry/ft_client'
+      docker exec mydb bash -c 'cp -a /home/runner/user_data/freqaimodels /home/runner/data_dry/'
+      docker exec mydb bash -c 'cp -a /home/runner/user_data/ft_client /home/runner/data_dry/'
+    fi   
   fi
 
   FILES=(
