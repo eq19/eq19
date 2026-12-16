@@ -311,9 +311,6 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
   METHOD="getInfo"
   NONCE=$(date +%s)
   METHODS="method=${METHOD}&nonce=${NONCE}"
-  DOCKER=/mnt/disks/deeplearning/usr/bin/docker
-  GCLOUD=/mnt/disks/deeplearning/usr/bin/gcloud
-  BASE64=/mnt/disks/deeplearning/usr/bin/base64
   STATUS=$(docker exec mydb supervisorctl status freqtrade_live)
   BASE_URL="https://raw.githubusercontent.com/eq19/maps/$MAP_BRANCH/user_data"
   PARAMS_URL="https://raw.githubusercontent.com/eq19/maps/$MAP_BRANCH/pythonCode/params.py"
@@ -345,7 +342,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
   EXCHANGE_DRY="/home/runner/data_dry/config_examples/config_exchange.example.json"
   EXCHANGE_LIVE="/home/runner/data_live/config_examples/config_exchange.example.json"
   SIGNATURE=$(echo -n "$METHODS" | openssl sha512 -hmac "$API_SECRET" | cut -d' ' -f2)
-  BEARER=$($GCLOUD auth print-identity-token --audiences=https://us-central1-marketleader.cloudfunctions.net/function)
+  BEARER=$(gcloud auth print-identity-token --audiences=https://us-central1-marketleader.cloudfunctions.net/function)
   BALANCE=$(curl -s -X POST -H "Key: $API_KEY" -H "Sign: $SIGNATURE" -d "method=$METHOD" -d "nonce=$NONCE" "https://indodax.com/tapi/")
   ASSET_COUNT=$(echo "$BALANCE" | jq -r '.return.balance | to_entries | map(select(.value != 0 and .value != "0")) | length')
   PAIRS=$(curl -s -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github.v3+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/variables/PAIRS" | jq -r '.value')
@@ -463,7 +460,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
         https://api.github.com/repos/$SOURCE_REPOSITORY/actions/variables/PARAMS_LIVE
 
       # Update the current file SHA of default branch
-      CONTENT=$(docker exec -i mydb sh -lc 'cat /home/runner/data_live/strategies/fibbo.json' | $BASE64 -w 0)
+      CONTENT=$(docker exec -i mydb sh -lc 'cat /home/runner/data_live/strategies/fibbo.json' | base64 -w 0)
       FILE_PATH="user_data/strategies/tested/fibbo.json"
       SHA=$(curl -fsSLsS \
         -H "Accept: application/vnd.github+json" \
