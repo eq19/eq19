@@ -357,7 +357,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
   docker exec mydb curl -sf -o "$BASE_PARAMS" "$PARAMS_URL"  
   docker exec mydb sed -i "s|your_telegram_chat_id|$TELEGRAM_CHAT_ID|g" $CONFIG
 
-  if ! $DOCKER exec mydb ls "$LIVE_LOG" &>/dev/null; then
+  if ! docker exec mydb ls "$LIVE_LOG" &>/dev/null; then
 
     DIRS=(
       "user_data"
@@ -519,7 +519,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
 
     docker exec mydb mkdir -p "$(dirname "$ARTIFACT")"
     docker exec mydb sed -i 's/^\(\s*\)#"compile",/\1"compile",/' $INIT_FILE
-    [[ "${BYPASS_LEXERING}" == "false" ]] && $DOCKER exec mydb sed -i 's/^\(\s*\)"compile",/\1#"compile",/' $INIT_FILE
+    [[ "${BYPASS_LEXERING}" == "false" ]] && docker exec mydb sed -i 's/^\(\s*\)"compile",/\1#"compile",/' $INIT_FILE
 
     echo -e "$hr\nFolder: ${DIR_PATH} → Params: ${PARAM_NAME}"
     for REL_PATH in "${FILES[@]}"; do
@@ -538,7 +538,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
         if docker exec mydb curl -sf -o "$DEST_PATH" "$DOWNLOAD_URL"; then
           if docker exec mydb test -s "$DEST_PATH"; then
             [[ "$DEST_PATH" == *.sh ]] && docker exec mydb chmod +x "$DEST_PATH"
-            [[ "$DEST_PATH" == *config_pairlist* && "$BYPASS_LEXERING" != "false" ]] && "$DOCKER" exec mydb bash -c "jq '.pairlists = [{\"method\": \"StaticPairList\"}]' \"$DEST_PATH\" > tmp.json && mv tmp.json \"$DEST_PATH\""
+            [[ "$DEST_PATH" == *config_pairlist* && "$BYPASS_LEXERING" != "false" ]] && "docker" exec mydb bash -c "jq '.pairlists = [{\"method\": \"StaticPairList\"}]' \"$DEST_PATH\" > tmp.json && mv tmp.json \"$DEST_PATH\""
             echo "✅ [SUCCESS] Downloaded: $DEST_PATH"
             break
           else
