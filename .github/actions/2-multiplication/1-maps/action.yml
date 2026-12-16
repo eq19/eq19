@@ -45,23 +45,23 @@ runs:
         if [ "$job1_status" = "cancelled" ]; then
           echo "Job 1 was cancelled (timeout confirmed)."
 
-          if [ "$REDUCE_EPOCH" = "false" ]; then
-            REDUCE_EPOCH="2"
-          else
-            REDUCE_EPOCH=$((REDUCE_EPOCH * 2))
-          fi
+          #if [ "$REDUCE_EPOCH" = "false" ]; then
+            #REDUCE_EPOCH="2"
+          #else
+            #REDUCE_EPOCH=$((REDUCE_EPOCH * 2))
+          #fi
 
-          gh workflow run "main.yml" --repo "$REPO_NAME" \
-            --raw-field "RUN_MODE=$RUN_MODE" \
-            --raw-field "REDUCE_EPOCH=$REDUCE_EPOCH"
+          #gh workflow run "main.yml" --repo "$REPO_NAME" \
+            #--raw-field "RUN_MODE=$RUN_MODE" \
+            #--raw-field "REDUCE_EPOCH=$REDUCE_EPOCH"
 
           echo "SKIP_REMAINING_STEPS=true" >> "$GITHUB_ENV"
-          echo "Canceling the current workflow..."
-          gh run cancel $GITHUB_RUN_ID --repo "$REPO_NAME"
+          #echo "Canceling the current workflow..."
+          #gh run cancel $GITHUB_RUN_ID --repo "$REPO_NAME"
 
           # Sleep briefly to ensure the cancellation goes through before the step finishes
-          sleep 10 
-          exit 0
+          #sleep 10 
+          #exit 0
 
         else
           echo "Job 1 was NOT cancelled."
