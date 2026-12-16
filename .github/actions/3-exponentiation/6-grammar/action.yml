@@ -48,7 +48,6 @@ runs:
 
     #Ref: https://blog.benoitblanchon.fr/github-action-run-ssh-commands/
     - name: Configure SSH
-      if: ${{ env.RUN_MODE == 'MEC30' }}
       id: compute
       shell: bash
       env:
@@ -64,8 +63,7 @@ runs:
         docker exec mydb supervisorctl update
 
         #docker exec mydb supervisorctl start postgres || true
-        docker exec mydb supervisorctl start freqtrade_dry || true
-        #docker exec mydb supervisorctl start freqtrade_live || true
+        docker exec mydb supervisorctl start $FREQTRADE_MODE || true
 
         FILE_PATH="/home/runner/data_live/logs/freqtrade.log"
         for ((i=1; i<=max_retries; i++)); do
