@@ -27,7 +27,7 @@ runs:
   steps:
     #Ref: https://gist.github.com/xtrmstep/92aab2d465e348ce1c07ed903ca0dfb8
     - id: describe
-      if: ${{ env.RUN_MODE == 'MEC_30' }}
+      if: ${{ env.RUN_MODE == 'MEC30' }}
       shell: bash
       run: |
         #Check if ✅ target runner is exist 
@@ -58,7 +58,7 @@ runs:
 
     #Ref: https://blog.benoitblanchon.fr/github-action-run-ssh-commands/
     - name: Configure SSH
-      if: ${{ env.RUN_MODE == 'MEC_30' }}
+      if: ${{ env.RUN_MODE == 'MEC30' }}
       id: compute
       shell: bash
       env:
