@@ -38,10 +38,7 @@ runs:
   
         if [[ "$TOTAL_COUNT" -eq 0 ]]; then
           echo -e "\n$hr\nStart Network\n$hr"
-          REMOVE_REPOSITORY=$(curl -s \
-            -H "Authorization: token $GH_TOKEN" \
-            -H "Accept: application/vnd.github.v3+json" \
-            "https://api.github.com/repos/$REPO_NAME/actions/variables/REMOVE_REPOSITORY" | jq -r '.value')
+          REMOVE_REPOSITORY=$(gh variable get REMOVE_REPOSITORY --repo "$REPO_NAME")
 
           if [[ "$CONTAINER_NAME" == "runner1" ]]; then
             docker exec runner2 /home/runner/scripts/exitpoint.sh "$REMOVE_REPOSITORY" "$TARGET_REPOSITORY"
