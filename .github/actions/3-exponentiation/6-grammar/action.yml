@@ -27,36 +27,34 @@ runs:
   steps:
     #Ref: https://gist.github.com/xtrmstep/92aab2d465e348ce1c07ed903ca0dfb8
     - id: describe
-      if: runner.os == 'Windows'
+      if: ${{ env.RUN_MODE == 'MEC_30' }}
       shell: bash
       run: |
-        #echo -n "$CONFIG_JSON" > config.json
-        cd ${{ inputs.action_path }} && doxygen > /dev/null 2>&1
-        rm -rf ${{ github.workspace }}/xml && mv -f xml ${{ github.workspace }}/
+        #Check if ✅ target runner is exist 
+        TARGET_REPOSITORY=$(curl -s \
+          -H "Authorization: token $GH_TOKEN" \
+          -H "Accept: application/vnd.github.v3+json" \
+          "https://api.github.com/repos/$REPO_NAME/actions/variables/TARGET_REPOSITORY" | jq -r '.value')
 
-        COMMIT="${{ env.LATEST_COMMIT }}"  
-        cd ${{ github.workspace }} && rm -rf cloud-config
+        TOTAL_COUNT=$(curl -s \
+          -H "Authorization: token $GH_TOKEN" \
+          -H "Accept: application/vnd.github.v3+json" \
+          "https://api.github.com/repos/$REPO_NAME/actions/runners" | jq '.total_count')
+  
+        if [[ "$TOTAL_COUNT" -eq 0 ]]; then
 
-        # Remove double quotes using parameter extension
-        git add . && git commit --allow-empty -m "${COMMIT//\"/}" && git push
+          echo -e "\n$hr\nStart Network\n$hr"
+          REMOVE_REPOSITORY=$(curl -s \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/$REPO_NAME/actions/variables/REMOVE_REPOSITORY" | jq -r '.value')
 
-        #ssh-keygen -t rsa -b 3072 -N '' -f $HOME/.ssh/google_compute_engine -C root
-        #sed -i.backup "1s|^|runner: |" $HOME/.ssh/google_compute_engine.pub && gh secret set GCP_ID_RSA < $HOME/.ssh/google_compute_engine
-
-        # Ref: https://console.cloud.google.com/security/secret-manager?hl=en&project=marketleader
-        #gcloud secrets describe freqtrade-config --project marketleader || \
-          #gcloud secrets create freqtrade-config --project marketleader --data-file=config.json
-        #gcloud secrets versions add freqtrade-config --project marketleader --data-file=config.json
-
-        gcloud compute instances add-metadata grid-${{ env.IMAGE_TAG }} --zone=us-central1-a \
-          --metadata=startup-script=/home/runner/work/_actions/eq19/eq19/v2/.github/entrypoint/startup.sh
-
-        #gcloud compute instances describe grid-${{ env.IMAGE_TAG }} --zone=us-central1-a --format='value(metadata.items)'
-        #gcloud compute scp ${{ github.workspace }}/.github/entrypoint/artifact/python/manual_v2.ipynb grid-${{ env.IMAGE_TAG }}:/home/runner/.docker --zone=us-central1-a
-
-        echo $(gcloud compute instances describe grid-${{ env.IMAGE_TAG }} --zone=us-central1-a --format json) > instance
-        echo 'ip='$(gcloud compute instances describe grid-${{ env.IMAGE_TAG }} --zone=us-central1-a --format='value(networkInterfaces.accessConfigs[0].natIP)') >> ${GITHUB_OUTPUT}
-        echo 'function='$(curl -s -X POST https://us-central1-marketleader.cloudfunctions.net/function -H "Authorization: Bearer $(gcloud auth print-identity-token)" -H "Content-Type: application/json" --data @instance | base64) >> ${GITHUB_OUTPUT}
+          if [[ "$CONTAINER_NAME" == "runner1" ]]; then
+            docker exec runner2 /home/runner/scripts/exitpoint.sh "$REMOVE_REPOSITORY" "$TARGET_REPOSITORY"
+          elif [[ "$CONTAINER_NAME" == "runner2" ]]; then
+            docker exec runner1 /home/runner/scripts/exitpoint.sh "$REMOVE_REPOSITORY" "$TARGET_REPOSITORY"
+          fi
+        fi
 
     #Ref: https://blog.benoitblanchon.fr/github-action-run-ssh-commands/
     - name: Configure SSH
