@@ -108,6 +108,12 @@ if [ -d /mnt/disks/deeplearning/usr/local/sbin ]; then
       echo -e "\n$hr\nDeepLearning Docker info\n$hr" && $DOCKER info
       echo -e "\n$hr\n" && $DOCKER container ls -a
 
+      echo -e "\n$hr\nRestart mydb container\n$hr"
+      $DOCKER restart mydb
+
+      echo "Waiting container stabilization..."
+      sleep 20
+
       if ! $DOCKER exec mydb sh -c 'test -d /home/runner/data_dry && test -d /home/runner/data_live'; then
 
         # Setup freqtrade userdir for dry mode
@@ -127,12 +133,6 @@ if [ -d /mnt/disks/deeplearning/usr/local/sbin ]; then
         fi
 
       else
-
-        echo -e "\n$hr\nRestart mydb container\n$hr"
-        $DOCKER restart mydb
-
-        echo "Waiting container stabilization..."
-        sleep 20
 
         echo -e "\n$hr\nTotal Profit Dry-run vs Live Mode\n$hr"
         freqtrade_total_profit 8081 dry
@@ -175,8 +175,8 @@ if [ -d /mnt/disks/deeplearning/usr/local/sbin ]; then
           $DOCKER exec mydb bash -c 'cp -a /home/runner/user_data/freqaimodels /home/runner/data_dry/'
           $DOCKER exec mydb bash -c 'cp -a /home/runner/user_data/ft_client /home/runner/data_dry/'
         fi
-
       fi
+
       echo -e "\nCondition fulfilled ✅"              
       exit 0
     fi
