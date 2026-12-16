@@ -65,7 +65,7 @@ if [ -d /mnt/disks/deeplearning/usr/local/sbin ]; then
   
   echo -e "\n$hr\n"
   PATH=/mnt/disks/deeplearning/usr/bin:$PATH
-  find /mnt/disks/deeplearning -maxdepth 3 -executable | sort 
+  echo "$PATH" | tr ':' '\n' | xargs -I{} find {} -maxdepth 3 -executable 2>/dev/null | sort
   
   echo -e "\n$hr\nDeepLearning Packages\n$hr"
   /mnt/disks/deeplearning/usr/bin/dpkg -l | sort
