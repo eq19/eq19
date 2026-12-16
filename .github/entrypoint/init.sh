@@ -226,7 +226,7 @@ elif [[ "${JOBS_ID}" == "2" ]]; then
   
 elif [[ "${JOBS_ID}" == "3" ]]; then
 
-  echo 'FREQTRADE_MODE=freqtrade_dry' >> ${GITHUB_ENV}
+  echo 'FREQTRADE_MODE=freqtrade_dry' >> "$GITHUB_ENV"
   if ! docker exec mydb sh -c 'test -d /home/runner/data_dry && test -d /home/runner/data_live'; then
 
     # Setup freqtrade userdir for dry mode
@@ -257,7 +257,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
 
     if [[ "$RUN_MODE" != "MEC30" ]]; then
       if [ -n "$TOTAL1" ] && [ $(echo "$TOTAL1 <= 0" | bc) -eq 1 ]; then
-        echo 'FREQTRADE_MODE=freqtrade_live' >> ${GITHUB_ENV}
+        echo 'FREQTRADE_MODE=freqtrade_live' >> "$GITHUB_ENV"
       fi
       exit 0
     fi
