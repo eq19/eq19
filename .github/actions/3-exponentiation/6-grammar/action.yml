@@ -31,11 +31,10 @@ runs:
       shell: bash
       run: |
         #Check if ✅ target runner is exist 
-        TOTAL_COUNT=$(curl -s \
-          -H "Authorization: token $GH_TOKEN" \
-          -H "Accept: application/vnd.github.v3+json" \
-          "https://api.github.com/repos/$TARGET_REPOSITORY/actions/runners" | jq '.total_count')
-  
+        HEADER="Accept: application/vnd.github+json"
+        RESPONSE=$(gh api -H "$HEADER" repos/$TARGET_REPOSITORY/actions/runners)
+        TOTAL_COUNT=$(echo "$RESPONSE" | jq '.total_count')
+
         if [[ "$TOTAL_COUNT" -eq 0 ]]; then
           echo -e "\n$hr\nStart Network\n$hr"
           REMOVE_REPOSITORY=$(gh variable get REMOVE_REPOSITORY --repo "$REPO_NAME")
