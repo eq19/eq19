@@ -162,6 +162,14 @@ runs:
         (failure() && github.job == 'parsering' && env.SKIP_REMAINING_STEPS != 'true') }}
       shell: bash
       run: |
+        if [ "$RUN_MODE" != "MEC30" ]; then
+          if [ "$REDUCE_EPOCH" = "false" ]; then
+            REDUCE_EPOCH="2"
+          else
+            REDUCE_EPOCH=$((REDUCE_EPOCH * 2))
+          fi
+        fi
+
         gh workflow run "main.yml" --repo "$REPO_NAME" \
           --raw-field "RUN_MODE=$RUN_MODE" \
           --raw-field "REMOVE_RUNNER=$REMOVE_RUNNER" \
