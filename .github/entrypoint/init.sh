@@ -226,7 +226,7 @@ elif [[ "${JOBS_ID}" == "2" ]]; then
   
 elif [[ "${JOBS_ID}" == "3" ]]; then
 
-  echo 'FREQTRADE_MODE=freqtrade_live' >> ${GITHUB_ENV}
+  echo 'FREQTRADE_MODE=freqtrade_dry' >> ${GITHUB_ENV}
   if ! docker exec mydb sh -c 'test -d /home/runner/data_dry && test -d /home/runner/data_live'; then
 
     # Setup freqtrade userdir for dry mode
