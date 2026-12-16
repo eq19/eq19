@@ -58,7 +58,7 @@ runs:
         WARNING_BOT_TOKEN: ${{ inputs.logs_token }}     
       run: |
         if [ -d /mnt/disks/deeplearning ]; then
-          PATH="/mnt/disks/deeplearning/usr/bin:$PATH"
+          PATH="$PATH:/mnt/disks/deeplearning/usr/bin"
           echo "/mnt/disks/deeplearning/usr/bin" >> "$GITHUB_PATH"
           export PAULI_SUM=$(echo -n "${{ inputs.pauli_sum }}" | base64 --decode);
           export "PATH=/home/runner/_work/_actions/eq19/eq19/v2/.github/entrypoint:$PATH" && init.sh
