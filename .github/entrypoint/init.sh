@@ -124,6 +124,7 @@ COMMIT="$(
     ] | first // "" | split("\n")[0]'
 )" || COMMIT=""
 
+[[ "$COMMIT" == "null" ]] && COMMIT=""
 LATEST_COMMIT="${COMMIT:-update by workspace}"
 printf 'LATEST_COMMIT=%s\n' "$LATEST_COMMIT" >> "$GITHUB_ENV"
 
