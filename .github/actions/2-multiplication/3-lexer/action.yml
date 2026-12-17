@@ -53,11 +53,9 @@ runs:
   
         else      
           
-        # Assign the environment variable correctly
-          #COMMIT="${{ env.LATEST_COMMIT }}"
-
-          # Remove double quotes
-          MESSAGE=$(echo "$LATEST_COMMIT" | tr -d '"')
+          # Prevent empty commit
+          MESSAGE="${LATEST_COMMIT:-$(git log -1 --pretty=%s)}"
+          MESSAGE="${MESSAGE:-Automated update}"
 
           # Debug output to verify
           echo "Original: $LATEST_COMMIT"
