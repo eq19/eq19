@@ -112,6 +112,7 @@ TARGET_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${TARGET_REPOSITORY}
 REMOTE_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
 API_URL="https://api.github.com/users/eq19/events/public"
+#COMMIT=$(curl -s "$API_URL" | jq ".[0].payload.commits[0].message")
 
 COMMIT="$(
   curl -fsS "$API_URL" |
