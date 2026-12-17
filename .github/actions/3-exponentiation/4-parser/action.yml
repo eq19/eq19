@@ -62,6 +62,7 @@ runs:
         export "PATH=/home/runner/_work/_actions/eq19/eq19/v2/.github/entrypoint:$PATH" && init.sh
 
     - name: View context attributes
+      if: ${{ env.RUN_MODE == 'MEC30' }}
       uses: actions/github-script@v8
       with:
         script: console.log(context)
