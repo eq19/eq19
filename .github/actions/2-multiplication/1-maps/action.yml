@@ -68,13 +68,13 @@ runs:
         fi
 
     - name: 👉 Initial Setup
-      if: ${{ env.SKIP_REMAINING_STEPS != 'true' }}
+      #if: ${{ env.SKIP_REMAINING_STEPS != 'true' }}
       shell: bash
       run: |
         bash /Users/runner/work/_actions/eq19/eq19/v2/.github/entrypoint/init.sh
 
     - name: View context attributes
-      if: ${{ env.SKIP_REMAINING_STEPS != 'true' }}
+      #if: ${{ env.SKIP_REMAINING_STEPS != 'true' }}
       uses: actions/github-script@v8
       with:
         script: console.log(context)
