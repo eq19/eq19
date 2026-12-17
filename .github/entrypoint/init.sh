@@ -112,16 +112,19 @@ TARGET_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${TARGET_REPOSITORY}
 REMOTE_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
 API_URL="https://api.github.com/users/eq19/events/public"
-COMMIT=$(curl -s $API_URL | jq -r 'map(select(.type == "PushEvent")) | .[0].payload.commits[0].message')
 
-# Remove double quotes using parameter expansion
-LATEST_COMMIT="${COMMIT//\"/}"
+COMMIT="$(
+  curl -fsS "$API_URL" |
+    jq -r '[
+      .[]?
+      | select(.type == "PushEvent")
+      | .payload.commits[0].message?
+      | select(type == "string" and length > 0)
+    ] | first // "" | split("\n")[0]'
+)" || COMMIT=""
 
-if [[ -z "$LATEST_COMMIT" ]] || [[ "$LATEST_COMMIT" == "null" ]]; then
-  echo 'LATEST_COMMIT="update by workspace"' >> ${GITHUB_ENV}
-else
-  echo 'LATEST_COMMIT='$LATEST_COMMIT >> ${GITHUB_ENV}
-fi
+LATEST_COMMIT="${COMMIT:-update by workspace}"
+printf 'LATEST_COMMIT=%s\n' "$LATEST_COMMIT" >> "$GITHUB_ENV"
 
 if [[ "${JOBS_ID}" == "1" ]]; then
 
