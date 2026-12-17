@@ -151,7 +151,9 @@ runs:
  
           # Commit and push changes
           git add . && git commit --allow-empty -m "$MESSAGE" && git push
-          [[ "$RUN_MODE" == "MEC30" ]] && echo -e "\nDispatched to https://github.com/${{ env.TARGET_REPOSITORY }}/actions"
+          if [[ "$RUN_MODE" == "MEC30" ]]; then
+            echo -e "\nDispatched to https://github.com/${TARGET_REPOSITORY}/actions"
+          fi
 
         fi
 
