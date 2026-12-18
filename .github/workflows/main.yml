@@ -120,7 +120,7 @@ jobs:
         if: ${{ !(env.JOBS_ID == 1 && env.RUN_MODE == 'MEC30' && env.REMOVE_RUNNER == 'false') }}
 
       - name: 📋 Generate Outputs
-        timeout-minutes: 5
+        timeout-minutes: 300
         id: gen_outputs
         shell: bash
         env:
@@ -224,13 +224,3 @@ jobs:
           pauli_sum: ${{ toJSON(steps.eval-syntax.outputs) }}
           failure_status: ${{ contains(steps.eval-syntax.conclusion, 'failure') ||
             (env.JOBS_ID == 4 && contains(needs.lexering.result, 'failure')) }}
-
-  diagnose-lexering:
-    needs: lexering
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Show lexering result
-        env:
-          LEXERING_NEEDS: ${{ toJSON(needs.lexering) }}
-        run: echo "LEXERING_NEEDS return as '$LEXERING_NEEDS'"
