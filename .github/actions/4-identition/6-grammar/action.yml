@@ -47,13 +47,8 @@ runs:
       run: |
         if [[ '${{ inputs.failure_status }}' == 'true' ]]; then
       
-          curl -s -X POST \
-            -H "Authorization: token $GH_TOKEN" \
-            -H "Accept: application/vnd.github.v3+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/dispatches" \
-            -d '{"event_type": "retry_workflow", "client_payload": {"original_run_id": "$GITHUB_RUN_ID"}}'
-            echo -e "Rerun workflow since there is failure happen on the previous jobs"
-          exit 1
+          [ "$REDUCE_EPOCH" = "false" ] && REDUCE_EPOCH="2" || REDUCE_EPOCH=$((REDUCE_EPOCH * 2))
+          echo "REDUCE_EPOCH=$REDUCE_EPOCH" >> "$GITHUB_ENV"
   
         else
 
@@ -162,14 +157,6 @@ runs:
         (failure() && github.job == 'parsering' && env.SKIP_REMAINING_STEPS != 'true') }}
       shell: bash
       run: |
-        if [ "$RUN_MODE" != "MEC30" ]; then
-          if [ "$REDUCE_EPOCH" = "false" ]; then
-            REDUCE_EPOCH="2"
-          else
-            REDUCE_EPOCH=$((REDUCE_EPOCH * 2))
-          fi
-        fi
-
         gh workflow run "main.yml" --repo "$REPO_NAME" \
           --raw-field "RUN_MODE=$RUN_MODE" \
           --raw-field "REMOVE_RUNNER=$REMOVE_RUNNER" \
