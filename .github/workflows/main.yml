@@ -233,4 +233,4 @@ jobs:
       - name: Show lexering result
         env:
           LEXERING_NEEDS: ${{ toJSON(needs.lexering) }}
-        run: echo "$LEXERING_NEEDS"
+        run: echo "LEXERING_NEEDS return as '$LEXERING_NEEDS'"
