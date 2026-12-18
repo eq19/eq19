@@ -47,7 +47,11 @@ runs:
       run: |
         if [[ '${{ inputs.failure_status }}' == 'true' ]]; then
       
-          [ "$REDUCE_EPOCH" = "false" ] && REDUCE_EPOCH="2" || REDUCE_EPOCH=$((REDUCE_EPOCH * 2))
+          if [ "$REDUCE_EPOCH" = "false" ]; then
+            REDUCE_EPOCH="2"
+          else
+            REDUCE_EPOCH=$((REDUCE_EPOCH * 2))
+          fi
           echo "REDUCE_EPOCH=$REDUCE_EPOCH" >> "$GITHUB_ENV"
   
         else
