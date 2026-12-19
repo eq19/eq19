@@ -74,10 +74,13 @@ set_config() {
 }
 
 cancelling() {
-  echo "Canceling the current workflow..."
-  gh run cancel $GITHUB_RUN_ID --repo "$REPO_NAME"
+  # Rerun to take the latest update.
+  gh workflow run "main.yml" --raw-field "RUN_MODE=$RUN_MODE" --raw-field "REMOVE_RUNNER=$REMOVE_RUNNER" \
+    --raw-field "REDUCE_EPOCH=$REDUCE_EPOCH" --raw-field "BYPASS_LEXERING=$BYPASS_LEXERING"
 
   # Sleep briefly to ensure the cancellation goes through before the step finishes
+  echo "Canceling the current workflow..."
+  gh run cancel $GITHUB_RUN_ID --repo "$REPO_NAME"
   sleep 10 
   exit 0
 }
@@ -146,18 +149,13 @@ if [[ "${JOBS_ID}" == "1" ]]; then
   CLEAN_STATUS=$(git add . && git commit -m "update workflows" --quiet && git push --quiet)
 
   if [[ $? -eq 0 ]]; then
-
-    #git clone --single-branch --branch gh-pages $REMOTE_REPO gh-pages && cd gh-pages
-    #git add . && git commit --allow-empty -m "rerun due to job update" && git push
-    gh workflow run "main.yml" --raw-field "RUN_MODE=$RUN_MODE" --raw-field "REMOVE_RUNNER=$REMOVE_RUNNER" \
-      --raw-field "REDUCE_EPOCH=$REDUCE_EPOCH" --raw-field "BYPASS_LEXERING=$BYPASS_LEXERING"
+    cancelling
   else
 
     if [[ ! -f $RUNNER_TEMP/_config.yml ]]; then set_config $1; fi
     if [[ "$(yq '.repository' $RUNNER_TEMP/_config.yml)" != "$TARGET_REPOSITORY" ]]; then
       echo "$(yq '.repository' $RUNNER_TEMP/_config.yml) != $TARGET_REPOSITORY"
-      gh workflow run "main.yml" --raw-field "RUN_MODE=$RUN_MODE" --raw-field "REMOVE_RUNNER=$REMOVE_RUNNER" \
-        --raw-field "REDUCE_EPOCH=$REDUCE_EPOCH" --raw-field "BYPASS_LEXERING=$BYPASS_LEXERING"
+      cancelling
     else
       HEADER="Accept: application/vnd.github+json"
       RESPONSE=$(gh api -H "${HEADER}" repos/$TARGET_REPOSITORY/actions/runners)
