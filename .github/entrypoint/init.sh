@@ -15,25 +15,25 @@ freqtrade_total_profit() {
   docker exec mydb bash -c "jq '.telegram.enabled = false' '$CONFIG' > /tmp/c && mv /tmp/c '$CONFIG'"
   docker exec mydb supervisorctl start "freqtrade_$MODE" && sleep 120
 
-  # Get daily profit
-  local DAILY
-  DAILY=$(curl -s -u "$USER:$PASS" \
-    "http://172.17.0.1:${PORT}/api/v1/daily" \
-    | jq '[.data[].abs_profit // 0] | add // 0')
-  
   # Get open profit
   local OPEN
   OPEN=$(curl -s -u "$USER:$PASS" \
     "http://172.17.0.1:${PORT}/api/v1/status" \
     | jq '[.[].profit_abs // 0] | add // 0')
   
+  # Get close profit
+  local CLOSE
+  CLOSE=$(curl -s -u "$USER:$PASS" \
+    "http://172.17.0.1:${PORT}/api/v1/performance" \
+    | jq '[.[].profit_abs // 0] | add // 0')
+  
   # Calculate total and set as global variable
   declare -g TOTAL
 
-  TOTAL=$(echo "$DAILY + $OPEN" | bc -l)
+  TOTAL=$(echo "$OPEN + $CLOSE" | bc -l)
   echo "Port      : $PORT ($MODE)"
-  echo "Weekly PnL: $DAILY IDR"
   echo "Open PnL  : $OPEN IDR"
+  echo "Close PnL : $CLOSE IDR"
   echo "------------------------"
   echo "TOTAL     : $TOTAL IDR"
 
