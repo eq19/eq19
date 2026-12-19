@@ -73,6 +73,15 @@ set_config() {
   echo -e "\n$hr\nENVIRONTMENT\n$hr" && printenv | sort
 }
 
+cancelling() {
+  echo "Canceling the current workflow..."
+  gh run cancel $GITHUB_RUN_ID --repo "$REPO_NAME"
+
+  # Sleep briefly to ensure the cancellation goes through before the step finishes
+  sleep 10 
+  exit 0
+}
+
 git config --global user.name "${GITHUB_ACTOR}"
 git config --global user.email "${GITHUB_ACTOR}@users.noreply.github.com"
 git config --global --add safe.directory "${GITHUB_WORKSPACE}"
