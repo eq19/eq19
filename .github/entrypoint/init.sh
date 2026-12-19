@@ -414,6 +414,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
   else
   
     if docker exec mydb ls "$DRY_LOG" &>/dev/null; then
+      echo 'FREQTRADE_MODE=freqtrade_live' >> "$GITHUB_ENV"
       echo -e "$hr\nLive mode is worse than dry-run.\nLet dry-run to take over the live mode."
             
       DIRS=(
