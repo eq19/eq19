@@ -137,8 +137,11 @@ while IFS=$'\t' read -r repo before head; do
   url="https://api.github.com/repos/${repo}/compare/${before}...${head}"
   compare_json=$(curl -fsSL "$url") || continue
 
-  # Collect ALL qualifying messages from this push, then pick one at random.
-  mapfile -t msgs < <(
+  # Collect ALL qualifying messages into an array (Bash 3.2 compatible).
+  msgs=()
+  while IFS= read -r line; do
+    [[ -n "$line" ]] && msgs+=("$line")
+  done < <(
     jq -r '
       .commits[]?
       | .commit.message
@@ -149,7 +152,6 @@ while IFS=$'\t' read -r repo before head; do
   )
 
   if (( ${#msgs[@]} > 0 )); then
-    # Random index in [0, count-1]
     idx=$(( RANDOM % ${#msgs[@]} ))
     COMMIT="${msgs[$idx]}"
     break
