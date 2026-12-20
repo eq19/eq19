@@ -122,30 +122,39 @@ echo 'TARGET_REPOSITORY='${TARGET_REPOSITORY} >> ${GITHUB_ENV}
 TARGET_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${TARGET_REPOSITORY}.git"
 REMOTE_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
-curl -fsSL "https://api.github.com/users/eq19/events/public" \
-  > "$RUNNER_TEMP/events.json"
+curl -fsSL "https://api.github.com/users/eq19/events/public" > events.json
 
 COMMIT=""
 while IFS=$'\t' read -r repo before head; do
-  [[ -z "$repo" || -z "$before" || -z "$head" ]] && continue
+  # Remove Windows carriage returns and ignore incomplete rows.
+  repo=${repo//$'\r'/}
+  before=${before//$'\r'/}
+  head=${head//$'\r'/}
 
-  curl -fsSL "https://api.github.com/repos/$repo/compare/$before...$head" \
-    > "$RUNNER_TEMP/compare.json" || continue
+  [[ -z "$repo" || -z "$before" || -z "$head" ]] && continue
+  [[ "$before" =~ ^[0-9a-fA-F]{40}$ && "$head" =~ ^[0-9a-fA-F]{40}$ ]] || continue
+
+  url="https://api.github.com/repos/${repo}/compare/${before}...${head}"
+  compare_json=$(curl -fsSL "$url") || continue
 
   msg=$(jq -r '
     .commits[]?
     | .commit.message
     | split("\n")[0]
-    | select(test("update|workflows|pages-build"; "i") | not)
-  ' "$RUNNER_TEMP/compare.json" | head -n 1)
+    | select(test("update|workflows|page-builds"; "i") | not)
+  ' <<< "$compare_json" | head -n 1)
 
   if [[ -n "$msg" && "$msg" != "null" ]]; then
     COMMIT="$msg"
     break
   fi
-done < <(jq -r '.[] | select(.type == "PushEvent") | [.repo.name, .payload.before, .payload.head] | @tsv' "$RUNNER_TEMP/events.json")
+done < <(
+  jq -r '.[] | select(.type == "PushEvent") |
+    [.repo.name, .payload.before, .payload.head] | @tsv' events.json
+)
 
-printf 'LATEST_COMMIT=%s\n' "${COMMIT:-update by workspace}" >> "$GITHUB_ENV"
+COMMIT="${COMMIT:-update by workspace}"
+printf 'LATEST_COMMIT=%s\n' "$COMMIT" >> "$GITHUB_ENV"
 
 if [[ "${JOBS_ID}" == "1" ]]; then
 
