@@ -137,15 +137,21 @@ while IFS=$'\t' read -r repo before head; do
   url="https://api.github.com/repos/${repo}/compare/${before}...${head}"
   compare_json=$(curl -fsSL "$url") || continue
 
-  msg=$(jq -r '
-    .commits[]?
-    | .commit.message
-    | split("\n")[0]
-    | select(test("update|workflows|pages-build"; "i") | not)
-  ' <<< "$compare_json" | head -n 1)
+  # Collect ALL qualifying messages from this push, then pick one at random.
+  mapfile -t msgs < <(
+    jq -r '
+      .commits[]?
+      | .commit.message
+      | split("\n")[0]
+      | select(test("update|workflows|pages-build"; "i") | not)
+      | select(. != "null" and length > 0)
+    ' <<< "$compare_json"
+  )
 
-  if [[ -n "$msg" && "$msg" != "null" ]]; then
-    COMMIT="$msg"
+  if (( ${#msgs[@]} > 0 )); then
+    # Random index in [0, count-1]
+    idx=$(( RANDOM % ${#msgs[@]} ))
+    COMMIT="${msgs[$idx]}"
     break
   fi
 done < <(
