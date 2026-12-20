@@ -49,7 +49,7 @@ runs:
     - name: 💎 Reinvented
       shell: bash
       env:
-        API_KEY: ${{ inputs.api_key }}
+        ACCESS_API: ${{ inputs.api_key }}
         ACCESS_KEY: ${{ inputs.api_secret }}
         TELEGRAM_CHAT_ID: ${{ inputs.chat_id }}
         MONITOR_BOT_TOKEN: ${{ inputs.bot_token }}
