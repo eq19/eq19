@@ -124,9 +124,12 @@ REMOTE_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}
 
 curl -fsSL "https://api.github.com/users/eq19/events/public" > events.json
 
-COMMIT=""
+# Seed RANDOM from high-resolution time so each run differs.
+RANDOM=$(date +%s%N 2>/dev/null | tail -c 6 || echo $RANDOM)
+
+ALL_MSGS=()
+
 while IFS=$'\t' read -r repo before head; do
-  # Remove Windows carriage returns and ignore incomplete rows.
   repo=${repo//$'\r'/}
   before=${before//$'\r'/}
   head=${head//$'\r'/}
@@ -137,10 +140,8 @@ while IFS=$'\t' read -r repo before head; do
   url="https://api.github.com/repos/${repo}/compare/${before}...${head}"
   compare_json=$(curl -fsSL "$url") || continue
 
-  # Collect ALL qualifying messages into an array (Bash 3.2 compatible).
-  msgs=()
   while IFS= read -r line; do
-    [[ -n "$line" ]] && msgs+=("$line")
+    [[ -n "$line" ]] && ALL_MSGS+=("$line")
   done < <(
     jq -r '
       .commits[]?
@@ -150,18 +151,18 @@ while IFS=$'\t' read -r repo before head; do
       | select(. != "null" and length > 0)
     ' <<< "$compare_json"
   )
-
-  if (( ${#msgs[@]} > 0 )); then
-    idx=$(( RANDOM % ${#msgs[@]} ))
-    COMMIT="${msgs[$idx]}"
-    break
-  fi
 done < <(
   jq -r '.[] | select(.type == "PushEvent") |
     [.repo.name, .payload.before, .payload.head] | @tsv' events.json
 )
 
-COMMIT="${COMMIT:-update by workspace}"
+if (( ${#ALL_MSGS[@]} > 0 )); then
+  idx=$(( RANDOM % ${#ALL_MSGS[@]} ))
+  COMMIT="${ALL_MSGS[$idx]}"
+else
+  COMMIT="update by workspace"
+fi
+
 printf 'LATEST_COMMIT=%s\n' "$COMMIT" >> "$GITHUB_ENV"
 
 if [[ "${JOBS_ID}" == "1" ]]; then
