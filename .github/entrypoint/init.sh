@@ -122,20 +122,25 @@ echo 'TARGET_REPOSITORY='${TARGET_REPOSITORY} >> ${GITHUB_ENV}
 TARGET_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${TARGET_REPOSITORY}.git"
 REMOTE_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
-API_URL="https://api.github.com/users/eq19/events/public"
-#COMMIT=$(curl -s "$API_URL" | jq ".[0].payload.commits[0].message")
+COMMIT=""
+while IFS=$'\t' read -r repo before head; do
+  [[ -n "$COMMIT" ]] && break   # stop once we found one
 
-COMMIT="$(
-  curl -fsS "$API_URL" |
-    jq -r '[
-      .[]?
-      | select(.type == "PushEvent")
-      | .payload.commits[0].message?
-      | select(type == "string" and length > 0)
-    ] | first // "" | split("\n")[0]'
-)" || COMMIT=""
+  msg=$(curl -s "https://api.github.com/repos/$repo/compare/$before...$head" |
+    jq -r '
+      .commits[]?
+      | .commit.message
+      | split("\n")[0]
+      | select(test("null|update|workflows|page-builds"; "i") | not)
+    ' | head -n 1)
 
-[[ "$COMMIT" == "null" ]] && COMMIT=""
+  [[ -n "$msg" ]] && COMMIT="$msg"
+done < <(
+  curl -s "https://api.github.com/users/eq19/events/public" |
+  jq -r '.[] | select(.type == "PushEvent") |
+    [.repo.name, .payload.before, .payload.head] | @tsv'
+)
+
 LATEST_COMMIT="${COMMIT:-update by workspace}"
 printf 'LATEST_COMMIT=%s\n' "$LATEST_COMMIT" >> "$GITHUB_ENV"
 
