@@ -136,7 +136,7 @@ while IFS=$'\t' read -r repo before head; do
     .commits[]?
     | .commit.message
     | split("\n")[0]
-    | select(test("update|workflows|page-builds"; "i") | not)
+    | select(test("update|workflows|pages-build"; "i") | not)
   ' "$RUNNER_TEMP/compare.json" | head -n 1)
 
   if [[ -n "$msg" && "$msg" != "null" ]]; then
