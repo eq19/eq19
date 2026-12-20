@@ -21,6 +21,7 @@ runs:
   
   steps:
     - name: Run identity  
+      if: ${{ inputs.failure_status == 'false' }}
       shell: bash
       run: |
         drive=/$(echo "$GITHUB_WORKSPACE" | cut -c1 | tr '[:upper:]' '[:lower:]')
@@ -29,6 +30,7 @@ runs:
         
     - name: View context attributes
       uses: actions/github-script@v8
+      if: ${{ inputs.failure_status == 'false' }}
       with:
         script: console.log(context)
 
