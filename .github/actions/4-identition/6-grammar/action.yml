@@ -134,7 +134,7 @@ runs:
           echo -e "\nDispatched to https://github.com/${TARGET_REPOSITORY}/actions"
         fi
         
-    - name: ⏪ Rewind all jobs on failure
+    - name: ⚧️ Rewind all jobs on failure
       shell: bash
       if: ${{ inputs.failure_status == 'true' }}
       run: |
@@ -143,13 +143,6 @@ runs:
         else
             REDUCE_EPOCH=$((REDUCE_EPOCH * 2))
         fi
-        echo "REDUCE_EPOCH=$REDUCE_EPOCH" >> "$GITHUB_ENV"
-  
-    - name: ⚧️ Rerun workflow if canceled or failed
-      if: ${{ (github.job == 'parsering' && env.RUN_MODE != 'MEC30') || 
-        (failure() && github.job == 'parsering' && env.SKIP_REMAINING_STEPS != 'true') }}
-      shell: bash
-      run: |
         gh workflow run "main.yml" --repo "$REPO_NAME" \
           --raw-field "RUN_MODE=$RUN_MODE" \
           --raw-field "REMOVE_RUNNER=$REMOVE_RUNNER" \
