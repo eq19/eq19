@@ -387,7 +387,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
   EXCHANGE_LIVE="/home/runner/data_live/config_examples/config_exchange.example.json"
   SIGNATURE=$(echo -n "$METHODS" | openssl sha512 -hmac "$API_SECRET" | cut -d' ' -f2)
   BEARER=$(gcloud auth print-identity-token --audiences=https://us-central1-marketleader.cloudfunctions.net/function)
-  BALANCE=$(curl -s -X POST -H "Key: $API_KEY" -H "Sign: $SIGNATURE" -d "method=$METHOD" -d "nonce=$NONCE" "https://indodax.com/tapi/")
+  BALANCE=$(curl -s -X POST -H "Key: $ACCESS_API" -H "Sign: $SIGNATURE" -d "method=$METHOD" -d "nonce=$NONCE" "https://indodax.com/tapi/")
   ASSET_COUNT=$(echo "$BALANCE" | jq -r '.return.balance | to_entries | map(select(.value != 0 and .value != "0")) | length')
   PAIRS=$(curl -s -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github.v3+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/variables/PAIRS" | jq -r '.value')
 
@@ -430,7 +430,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
     docker exec mydb curl -sf -o "$EXCHANGE_DRY" "$CONFIG_EXCHANGE"
     docker exec mydb mkdir -p "$(dirname "$EXCHANGE_LIVE")"
     docker exec mydb curl -sf -o "$EXCHANGE_LIVE" "$CONFIG_EXCHANGE"
-    docker exec mydb sed -i "s|your_exchange_key|$API_KEY|g" $EXCHANGE_LIVE
+    docker exec mydb sed -i "s|your_exchange_key|$ACCESS_API|g" $EXCHANGE_LIVE
     docker exec mydb sed -i "s|your_exchange_secret|$API_SECRET|g" $EXCHANGE_LIVE
 
     docker exec mydb sed -i "s|TELEGRAM_CHAT_ID|$TELEGRAM_CHAT_ID|g" /freqtrade.sh
@@ -462,7 +462,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
       docker exec mydb sed -i "s|tradesv3_live|tradesv3_dry|g" $CONFIG_DRY
       docker exec mydb sed -i "s|tradesv3_dry|tradesv3_live|g" $CONFIG_LIVE
 
-      docker exec mydb sed -i "s|your_exchange_key|$API_KEY|g" $EXCHANGE_LIVE
+      docker exec mydb sed -i "s|your_exchange_key|$ACCESS_API|g" $EXCHANGE_LIVE
       docker exec mydb sed -i "s|your_exchange_secret|$API_SECRET|g" $EXCHANGE_LIVE
 
       docker exec mydb sed -i 's|"dry_run": false|"dry_run": true|g' $CONFIG_DRY
