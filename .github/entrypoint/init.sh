@@ -123,26 +123,44 @@ TARGET_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${TARGET_REPOSITORY}
 REMOTE_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
 COMMIT=""
+FALLBACK_COMMIT=""
+
 while IFS=$'\t' read -r repo before head; do
-  [[ -n "$COMMIT" ]] && break   # stop once we found one
+  compare_json=$(curl -fsSL \
+    -H "Authorization: Bearer $GH_TOKEN" \
+    -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$repo/compare/$before...$head") || continue
 
-  msg=$(curl -s "https://api.github.com/repos/$repo/compare/$before...$head" |
-    jq -r '
-      .commits[]?
-      | .commit.message
-      | split("\n")[0]
-      | select(test("null|update|workflows|page-builds"; "i") | not)
-    ' | head -n 1)
+  # Remember the first title, even if it matches an excluded word.
+  if [[ -z "$FALLBACK_COMMIT" ]]; then
+    FALLBACK_COMMIT=$(jq -r \
+      '.commits[0]?.commit.message // empty | split("\n")[0]' \
+      <<< "$compare_json" 2>/dev/null)
+  fi
 
-  [[ -n "$msg" ]] && COMMIT="$msg"
+  # Prefer a title that doesn't contain any excluded word.
+  msg=$(jq -r '
+    .commits[]?
+    | .commit.message
+    | split("\n")[0]
+    | select(test("update|workflows|page-builds"; "i") | not)
+  ' <<< "$compare_json" 2>/dev/null | head -n 1)
+
+  if [[ -n "$msg" ]]; then
+    COMMIT="$msg"
+    break
+  fi
 done < <(
-  curl -s "https://api.github.com/users/eq19/events/public" |
+  curl -fsSL \
+    -H "Authorization: Bearer $GH_TOKEN" \
+    -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/users/eq19/events/public" |
   jq -r '.[] | select(.type == "PushEvent") |
     [.repo.name, .payload.before, .payload.head] | @tsv'
 )
 
-LATEST_COMMIT="${COMMIT:-update by workspace}"
-printf 'LATEST_COMMIT=%s\n' "$LATEST_COMMIT" >> "$GITHUB_ENV"
+COMMIT="${COMMIT:-${FALLBACK_COMMIT:-update by workspace}}"
+printf 'LATEST_COMMIT=%s\n' "$COMMIT" >> "$GITHUB_ENV"
 
 if [[ "${JOBS_ID}" == "1" ]]; then
 
