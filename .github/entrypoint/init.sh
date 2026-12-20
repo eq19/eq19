@@ -385,7 +385,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
   BASE_PARAMS="/home/runner/user_data/ft_client/test_client/pythonCode/params.py"
   EXCHANGE_DRY="/home/runner/data_dry/config_examples/config_exchange.example.json"
   EXCHANGE_LIVE="/home/runner/data_live/config_examples/config_exchange.example.json"
-  SIGNATURE=$(echo -n "$METHODS" | openssl sha512 -hmac "$API_SECRET" | cut -d' ' -f2)
+  SIGNATURE=$(echo -n "$METHODS" | openssl sha512 -hmac "$ACCESS_KEY" | cut -d' ' -f2)
   BEARER=$(gcloud auth print-identity-token --audiences=https://us-central1-marketleader.cloudfunctions.net/function)
   BALANCE=$(curl -s -X POST -H "Key: $ACCESS_API" -H "Sign: $SIGNATURE" -d "method=$METHOD" -d "nonce=$NONCE" "https://indodax.com/tapi/")
   ASSET_COUNT=$(echo "$BALANCE" | jq -r '.return.balance | to_entries | map(select(.value != 0 and .value != "0")) | length')
@@ -431,7 +431,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
     docker exec mydb mkdir -p "$(dirname "$EXCHANGE_LIVE")"
     docker exec mydb curl -sf -o "$EXCHANGE_LIVE" "$CONFIG_EXCHANGE"
     docker exec mydb sed -i "s|your_exchange_key|$ACCESS_API|g" $EXCHANGE_LIVE
-    docker exec mydb sed -i "s|your_exchange_secret|$API_SECRET|g" $EXCHANGE_LIVE
+    docker exec mydb sed -i "s|your_exchange_secret|$ACCESS_KEY|g" $EXCHANGE_LIVE
 
     docker exec mydb sed -i "s|TELEGRAM_CHAT_ID|$TELEGRAM_CHAT_ID|g" /freqtrade.sh
     docker exec mydb sed -i "s|WARNING_BOT_TOKEN|$WARNING_BOT_TOKEN|g" /freqtrade.sh
@@ -463,7 +463,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
       docker exec mydb sed -i "s|tradesv3_dry|tradesv3_live|g" $CONFIG_LIVE
 
       docker exec mydb sed -i "s|your_exchange_key|$ACCESS_API|g" $EXCHANGE_LIVE
-      docker exec mydb sed -i "s|your_exchange_secret|$API_SECRET|g" $EXCHANGE_LIVE
+      docker exec mydb sed -i "s|your_exchange_secret|$ACCESS_KEY|g" $EXCHANGE_LIVE
 
       docker exec mydb sed -i 's|"dry_run": false|"dry_run": true|g' $CONFIG_DRY
       docker exec mydb sed -i 's|"dry_run": true|"dry_run": true|g' $CONFIG_LIVE
