@@ -61,10 +61,6 @@ runs:
         MESSAGE="${LATEST_COMMIT:-$(git log -1 --pretty=%s)}"
         MESSAGE="${MESSAGE:-Automated update}"
 
-        # Debug output to verify
-        echo "Original: $LATEST_COMMIT"
-        echo "Processed: $MESSAGE"
-
         echo -e "\n$hr\nFinal Status\n$hr"
         # Fetch all branches
         git fetch --all
