@@ -12,7 +12,7 @@ freqtrade_total_profit() {
   local PASS="YourPassword"
   local CONFIG="/home/runner/data_$2/config.json"
   
-  #docker exec mydb bash -c "jq '.telegram.enabled = false' '$CONFIG' > /tmp/c && mv /tmp/c '$CONFIG'"
+  docker exec mydb bash -c "jq '.telegram.enabled = false' '$CONFIG' > /tmp/c && mv /tmp/c '$CONFIG'"
   docker exec mydb supervisorctl start "freqtrade_$MODE" && sleep 120
 
   # Get open profit
@@ -42,7 +42,7 @@ freqtrade_total_profit() {
   echo "TOTAL     : $TOTAL IDR"
 
   docker exec mydb supervisorctl stop "freqtrade_$MODE" && sleep 10
-  #docker exec mydb bash -c "jq '.telegram.enabled = true' '$CONFIG' > /tmp/c && mv /tmp/c '$CONFIG'"
+  docker exec mydb bash -c "jq '.telegram.enabled = true' '$CONFIG' > /tmp/c && mv /tmp/c '$CONFIG'"
 }
 
 set_config() {
