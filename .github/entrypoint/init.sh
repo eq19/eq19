@@ -15,12 +15,6 @@ freqtrade_total_profit() {
   #docker exec mydb bash -c "jq '.telegram.enabled = false' '$CONFIG' > /tmp/c && mv /tmp/c '$CONFIG'"
   docker exec mydb supervisorctl start "freqtrade_$MODE" && sleep 120
 
-  # Get running days
-  local DAYS
-  DAYS=$(curl -s -u "$USER:$PASS" \
-    "http://172.17.0.1:${PORT}/api/v1/health" \
-    | jq -r '((now - .bot_start_ts) / 86400 * 100 | floor) / 100')
-
   # Get open profit
   local OPEN
   OPEN=$(curl -s -u "$USER:$PASS" \
@@ -33,8 +27,11 @@ freqtrade_total_profit() {
     "http://172.17.0.1:${PORT}/api/v1/performance" \
     | jq '[.[].profit_abs // 0] | add // 0')
 
-  # Calculate total and set as global variable
-  declare -g TOTAL
+  # Calculate and set as global variable
+  declare -g DAYS TOTAL
+  DAYS=$(curl -s -u "$USER:$PASS" \
+    "http://172.17.0.1:${PORT}/api/v1/health" \
+    | jq -r '((now - .bot_start_ts) / 86400 * 100 | floor) / 100')
 
   TOTAL=$(echo "$OPEN + $CLOSE" | bc -l)
   echo "Port      : $PORT ($MODE)"
