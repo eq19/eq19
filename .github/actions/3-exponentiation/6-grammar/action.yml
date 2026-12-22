@@ -62,11 +62,12 @@ runs:
         docker exec mydb supervisorctl reread
         docker exec mydb supervisorctl update
 
-        #docker exec mydb supervisorctl start postgres || true
-        docker exec mydb supervisorctl start $FREQTRADE_MODE || true
-
         [[ "$FREQTRADE_MODE" == "freqtrade_dry" ]] && DIR_PATH="data_dry" || DIR_PATH="data_live"
         FILE_PATH="/home/runner/$DIR_PATH/logs/freqtrade.log"
+        docker exec mydb rm /home/runner/$DIR_PATH/logs/*
+
+        #docker exec mydb supervisorctl start postgres || true
+        docker exec mydb supervisorctl start $FREQTRADE_MODE || true
 
         for ((i=1; i<=max_retries; i++)); do
           echo "Check $i of $max_retries..."
