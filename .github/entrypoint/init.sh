@@ -302,9 +302,9 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
     DAYS2=$DAYS
 
     if [[ "$RUN_MODE" != "MEC30" ]]; then
-      if [ -n "$TOTAL1" ] && [ $(echo "$TOTAL1 <= 0" | bc) -eq 1 ]; then
+      if [ $(echo "$TOTAL1 <= 0" | bc) -eq 1 ]; then
         echo 'FREQTRADE_MODE=freqtrade_live' >> "$GITHUB_ENV"
-      elif [ -n "$TOTAL1" ] && [ -n "$TOTAL2" ] && [ $(echo "$TOTAL1 > 0 && $TOTAL2 > $TOTAL1" | bc) -eq 1 ]; then
+      elif [ $(echo "$DAYS1 > 3 && $TOTAL1 > 0 && $TOTAL2 > $TOTAL1" | bc) -eq 1 ]; then
         echo 'FREQTRADE_MODE=freqtrade_live' >> "$GITHUB_ENV"
       fi
       exit 0
