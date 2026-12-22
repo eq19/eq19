@@ -270,7 +270,7 @@ elif [[ "${JOBS_ID}" == "2" ]]; then
   
 elif [[ "${JOBS_ID}" == "3" ]]; then
 
-  echo 'FREQTRADE_MODE=freqtrade_dry' >> "$GITHUB_ENV"
+  MODE=freqtrade_dry
   if ! docker exec mydb sh -c 'test -d /home/runner/data_dry && test -d /home/runner/data_live'; then
 
     # Setup freqtrade userdir for dry mode
@@ -302,11 +302,16 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
     DAYS2=$DAYS
 
     if [[ "$RUN_MODE" != "MEC30" ]]; then
-      if [ $(echo "$TOTAL1 <= 0" | bc) -eq 1 ]; then
-        echo 'FREQTRADE_MODE=freqtrade_live' >> "$GITHUB_ENV"
-      elif [ $(echo "$DAYS1 > 3 && $TOTAL1 > 0 && $TOTAL2 > $TOTAL1" | bc) -eq 1 ]; then
-        echo 'FREQTRADE_MODE=freqtrade_live' >> "$GITHUB_ENV"
+
+      if [ "$(echo "$TOTAL1 <= 0" | bc -l)" -eq 1 ]; then
+        MODE=freqtrade_live
+      elif [ "$(echo "$DAYS1 > 3 && $TOTAL1 > 0 && $TOTAL2 > $TOTAL1" | bc -l)" -eq 1 ]; then
+        MODE=freqtrade_live
       fi
+
+      echo "FREQTRADE_MODE=$MODE" >> "$GITHUB_ENV"
+      echo "FREQTRADE_MODE set to $MODE"
+
       exit 0
     fi
     
@@ -451,7 +456,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
   else
   
     if docker exec mydb ls "$DRY_LOG" &>/dev/null; then
-      echo 'FREQTRADE_MODE=freqtrade_live' >> "$GITHUB_ENV"
+      MODE=freqtrade_live
       echo -e "$hr\nLive mode is worse than dry-run.\nLet dry-run to take over the live mode."
             
       DIRS=(
@@ -626,6 +631,8 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
   done
 
   echo -e "\n🚀 All files updated (forced overwrite)!"
+  echo "FREQTRADE_MODE=$MODE" >> "$GITHUB_ENV"
+  echo "FREQTRADE_MODE set to $MODE"
 
 else
 
