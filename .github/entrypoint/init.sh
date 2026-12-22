@@ -19,13 +19,13 @@ freqtrade_total_profit() {
   local OPEN
   OPEN=$(curl -s -u "$USER:$PASS" \
     "http://172.17.0.1:${PORT}/api/v1/status" \
-    | jq '[.[].profit_abs // 0] | add // 0')
+    | jq '[.[].profit_abs // 0] | add // 0 | round')
   
   # Get close profit
   local CLOSE
   CLOSE=$(curl -s -u "$USER:$PASS" \
     "http://172.17.0.1:${PORT}/api/v1/performance" \
-    | jq '[.[].profit_abs // 0] | add // 0')
+    | jq '[.[].profit_abs // 0] | add // 0 | round')
 
   # Calculate and set as global variable
   declare -g DAYS TOTAL
