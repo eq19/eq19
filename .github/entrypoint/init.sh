@@ -294,10 +294,12 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
     echo -e "\n$hr\nTotal Profit Dry-run vs Live Mode\n$hr"
     freqtrade_total_profit 8081 dry
     TOTAL1=$TOTAL
+    DAYS1=$DAYS
 
     echo -e "\n$hr\n"
     freqtrade_total_profit 8082 live
     TOTAL2=$TOTAL
+    DAYS2=$DAYS
 
     if [[ "$RUN_MODE" != "MEC30" ]]; then
       if [ -n "$TOTAL1" ] && [ $(echo "$TOTAL1 <= 0" | bc) -eq 1 ]; then
