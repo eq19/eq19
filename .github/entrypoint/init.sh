@@ -29,11 +29,11 @@ freqtrade_total_profit() {
 
   # Calculate and set as global variable
   declare -g DAYS TOTAL
+  TOTAL=$(echo "$OPEN + $CLOSE" | bc -l)
   DAYS=$(curl -s -u "$USER:$PASS" \
     "http://172.17.0.1:${PORT}/api/v1/health" \
     | jq -r '((now - .bot_start_ts) / 86400 * 100 | floor) / 100')
 
-  TOTAL=$(echo "$OPEN + $CLOSE" | bc -l)
   echo "Port      : $PORT ($MODE)"
   echo "Running   : $DAYS days"
   echo "Open PnL  : $OPEN IDR"
