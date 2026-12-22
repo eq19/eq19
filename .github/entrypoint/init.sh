@@ -305,7 +305,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
 
       if [ "$(echo "$TOTAL1 <= 0" | bc -l)" -eq 1 ]; then
         MODE=freqtrade_live
-      elif [ "$(echo "$DAYS1 > 3 && $TOTAL1 > 0 && $TOTAL2 > $TOTAL1" | bc -l)" -eq 1 ]; then
+      elif [ "$(echo "$TOTAL1 > 0 && $TOTAL2 > $TOTAL1" | bc -l)" -eq 1 ]; then
         MODE=freqtrade_live
       fi
 
