@@ -312,7 +312,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
       exit 0
     fi
     
-    if [ "$(echo "$TOTAL1 > 0 && $TOTAL1 > $TOTAL2 && $DAYS1 > 3" | bc -l)" -eq 1 ]; then
+    if [ "$(echo "$TOTAL1 > 0 && $TOTAL1 > $TOTAL2 && $DAYS2 > 3" | bc -l)" -eq 1 ]; then
 
       echo "Dry-run is better than Live mode"
       docker exec mydb mv /home/runner/data_dry /home/runner/data_dry_
