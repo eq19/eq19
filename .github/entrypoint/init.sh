@@ -310,7 +310,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
       exit 0
     fi
     
-    if [ -n "$TOTAL1" ] && [ -n "$TOTAL2" ] && \
+    if [ $(echo "$DAYS1 > 3" | bc) -eq 1 ] && \
       [ $(echo "$TOTAL1 > 0" | bc) -eq 1 ] && \
       [ $(echo "$TOTAL1 > $TOTAL2" | bc) -eq 1 ]; then
 
