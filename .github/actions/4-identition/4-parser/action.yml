@@ -7,11 +7,6 @@ branding:
   icon: 'command'
   color: 'red'
 
-inputs:
-  failure_status:
-    description: 'The deploy branch'
-    required: false
-
 outputs:
   all_outputs:
     description: Collect all outputs
