@@ -71,8 +71,8 @@ jobs:
       matrix:
         config:
           - { os: ubuntu-latest, jobs_id: 1 }
-          #- { os: macos-latest, jobs_id: 2 }
-          - { os: macos-15-intel, jobs_id: 2 }
+          - { os: macos-latest, jobs_id: 2 }
+          #- { os: macos-15-intel, jobs_id: 2 }
 
     runs-on: ${{ matrix.config.os }}
     continue-on-error: ${{ matrix.config.jobs_id != 1 }}
@@ -192,7 +192,6 @@ jobs:
           repository: ${{ env.JOBS_ID == 4 && env.TARGET_REPOSITORY || env.WIKI }}
 
       - name: 🚀 Setup Parser
-        #if: ${{ env.PASS == 'true' }}
         uses: eq19/parser@v2
         id: set-parser
         with:
@@ -205,7 +204,6 @@ jobs:
           pauli_sum: ${{ needs.lexering.outputs.function }}
        
       - name: 🌀 Evaluate Syntax
-        #if: ${{ env.PASS == 'true' }}
         uses: eq19/syntax@v2
         id: eval-syntax
         with:
@@ -216,7 +214,6 @@ jobs:
       - name: ⚧️ Set Grammar Rules
         uses: eq19/grammar@v1
         id: grammar-rules
-        #if: always()
         with:
           pauli_sum: ${{ toJSON(steps.eval-syntax.outputs) }}
           failure_status: ${{ contains(steps.eval-syntax.conclusion, 'failure') }}
