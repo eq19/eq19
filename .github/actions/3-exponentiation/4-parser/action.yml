@@ -29,9 +29,6 @@ inputs:
   pauli_sum:
     description: 'The pre-build configuration'
     required: true
-  failure_status:
-    description: 'The deploy branch'
-    required: false
 
 outputs:
   all_outputs:
@@ -84,4 +81,3 @@ runs:
           --raw-field "REMOVE_RUNNER=$REMOVE_RUNNER" \
           --raw-field "REDUCE_EPOCH=$REDUCE_EPOCH" \
           --raw-field "BYPASS_LEXERING=$BYPASS_LEXERING"
-
