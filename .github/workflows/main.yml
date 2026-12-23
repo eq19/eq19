@@ -203,8 +203,6 @@ jobs:
           bot_token: ${{ secrets.MONITOR_TOKEN }}
           logs_token: ${{ secrets.WARNING_TOKEN }}
           pauli_sum: ${{ needs.lexering.outputs.function }}
-          failure_status: ${{ contains(steps.check-out.conclusion, 'failure') ||
-            (env.JOBS_ID == 4 && contains(needs.lexering.result, 'failure')) }}
        
       - name: 🌀 Evaluate Syntax
         #if: ${{ env.PASS == 'true' }}
@@ -213,8 +211,7 @@ jobs:
         with:
           credentials: ${{ secrets.GCP_CREDENTIALS }}
           pauli_sum: ${{ toJSON(steps.set-parser.outputs) }}
-          failure_status: ${{ contains(steps.set-parser.conclusion, 'failure') ||
-            (env.JOBS_ID == 4 && contains(needs.lexering.result, 'failure')) }}
+          failure_status: ${{ contains(steps.set-parser.conclusion, 'failure') }}
   
       - name: ⚧️ Set Grammar Rules
         uses: eq19/grammar@v1
@@ -222,5 +219,4 @@ jobs:
         #if: always()
         with:
           pauli_sum: ${{ toJSON(steps.eval-syntax.outputs) }}
-          failure_status: ${{ contains(steps.eval-syntax.conclusion, 'failure') ||
-            (env.JOBS_ID == 4 && contains(needs.lexering.result, 'failure')) }}
+          failure_status: ${{ contains(steps.eval-syntax.conclusion, 'failure') }}
