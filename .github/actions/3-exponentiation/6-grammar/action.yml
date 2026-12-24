@@ -47,7 +47,8 @@ runs:
         fi
 
     #Ref: https://blog.benoitblanchon.fr/github-action-run-ssh-commands/
-    - name: Configure SSH
+    - name: Rerun Freqtrade
+      if: ${{ !(env.RUN_MODE == 'MEC30' && env.SKIP_REMAINING_STEPS == 'true') }}
       id: compute
       shell: bash
       env:
