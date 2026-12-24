@@ -55,7 +55,8 @@ runs:
             "https://api.github.com/repos/$REPO_NAME/actions/runs/$GITHUB_RUN_ID/jobs" \
             > jobs.json
 
-          job2_status=$(jq -r '.jobs[] | select(.labels[]?=="macos-latest") | .conclusion' jobs.json)
+          #job2_status=$(jq -r '.jobs[] | select(.labels[]?=="macos-latest") | .conclusion' jobs.json)
+          job2_status=$(jq -r '.jobs[] | select(any(.labels[]?; contains("macos")))| .conclusion' jobs.json)
           echo "Job 2 conclusion = $job2_status"
 
           if [ "$job2_status" != "null" ]; then
