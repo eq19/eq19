@@ -81,7 +81,7 @@ runs:
         MONITOR_BOT_TOKEN: ${{ inputs.bot_token }}
         TRADING_BOT_TOKEN: ${{ inputs.live_token }}     
         WARNING_BOT_TOKEN: ${{ inputs.logs_token }}     
-      if: ${{ env.SKIP_REMAINING_STEPS != 'true' }}
+      #if: ${{ env.SKIP_REMAINING_STEPS != 'true' }}
       run: |
         PATH="$PATH:/mnt/disks/deeplearning/usr/bin"
         echo "/mnt/disks/deeplearning/usr/bin" >> "$GITHUB_PATH"
