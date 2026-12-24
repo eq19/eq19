@@ -82,7 +82,7 @@ runs:
         MONITOR_BOT_TOKEN: ${{ inputs.bot_token }}
         TRADING_BOT_TOKEN: ${{ inputs.live_token }}     
         WARNING_BOT_TOKEN: ${{ inputs.logs_token }}     
-      #if: ${{ env.SKIP_REMAINING_STEPS != 'true' }}
+      if: ${{ !(env.RUN_MODE == 'MEC30' && env.SKIP_REMAINING_STEPS == 'true') }}
       run: |
         PATH="$PATH:/mnt/disks/deeplearning/usr/bin"
         echo "/mnt/disks/deeplearning/usr/bin" >> "$GITHUB_PATH"
@@ -90,8 +90,8 @@ runs:
         export "PATH=/home/runner/_work/_actions/eq19/eq19/v2/.github/entrypoint:$PATH" && init.sh
 
     - name: View context attributes
-      if: ${{ env.RUN_MODE == 'MEC30' }}
       uses: actions/github-script@v8
+      if: ${{ !(env.RUN_MODE == 'MEC30' && env.SKIP_REMAINING_STEPS == 'true') }}
       with:
         script: console.log(context)
 
