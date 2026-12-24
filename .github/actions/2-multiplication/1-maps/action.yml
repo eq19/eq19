@@ -20,48 +20,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Detect if jobs_id=1 was cancelled
-      shell: bash
-      run: |
-        echo "Checking if job 1 was cancelled…"
-
-        for i in {1..12}; do
-          echo "Polling attempt $i…"
-
-          curl -s -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/$REPO_NAME/actions/runs/$GITHUB_RUN_ID/jobs" \
-            > jobs.json
-
-          job1_status=$(jq -r '.jobs[] | select(.labels[]?=="ubuntu-latest") | .conclusion' jobs.json)
-          echo "Job 1 conclusion = $job1_status"
-
-          if [ "$job1_status" != "null" ]; then
-            break
-          fi
-
-          sleep 10
-        done
-
-        if [ "$job1_status" = "cancelled" ]; then
-          echo "Job 1 was cancelled (timeout confirmed)."
-
-          #if [ "$REDUCE_EPOCH" = "false" ]; then
-            #REDUCE_EPOCH="2"
-          #else
-            #REDUCE_EPOCH=$((REDUCE_EPOCH * 2))
-          #fi
-
-          #gh workflow run "main.yml" --repo "$REPO_NAME" \
-            #--raw-field "RUN_MODE=$RUN_MODE" \
-            #--raw-field "REDUCE_EPOCH=$REDUCE_EPOCH"
-
-          echo "SKIP_REMAINING_STEPS=true" >> "$GITHUB_ENV"
-        else
-          echo "Job 1 was NOT cancelled."
-        fi
-
     - name: 👉 Initial Setup
-      #if: ${{ env.SKIP_REMAINING_STEPS != 'true' }}
       shell: bash
       run: |
         bash /Users/runner/work/_actions/eq19/eq19/v2/.github/entrypoint/init.sh
@@ -97,7 +56,7 @@ runs:
         done
 
     - name: ⚧️ Rerun workflow if failed
-      if: ${{ failure() && github.job == 'lexering' && env.SKIP_REMAINING_STEPS != 'true' }}
+      if: ${{ failure() && github.job == 'lexering' }}
       shell: bash
       run: |
         gh workflow run "main.yml" --repo "$REPO_NAME" \
