@@ -78,7 +78,6 @@ jobs:
     continue-on-error: ${{ matrix.config.jobs_id != 1 }}
 
     env:
-      JOBS_OS: ${{ matrix.config.os }}
       JOBS_ID: ${{ matrix.config.jobs_id }}
       REDUCE_EPOCH: ${{ inputs.REDUCE_EPOCH || 'false' }}
       REMOVE_RUNNER: ${{ inputs.REMOVE_RUNNER || 'false' }}
