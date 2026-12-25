@@ -43,11 +43,9 @@ runs:
   using: composite
   
   steps:
-    - name: Detect if jobs_id=1 was cancelled
+    - name: Detect if job 2 was cancelled
       shell: bash
       run: |
-        echo "Checking if job 2 was cancelled…"
-
         for i in {1..12}; do
           echo "Polling attempt $i…"
 
