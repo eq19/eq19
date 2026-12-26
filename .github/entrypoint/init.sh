@@ -307,7 +307,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
       fi
 
       echo "FREQTRADE_MODE=$MODE" >> "$GITHUB_ENV"
-      echo -e "\n$hr\nFREQTRADE_MODE set to $MODE\n$hr"
+      echo -e "\n$hr\nFREQTRADE_MODE set to $MODE\n"
       exit 0
 
     fi
@@ -317,7 +317,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
       echo "Dry-run is better than Live mode"
       if [ "$(echo "$DAYS1 < 3" | bc -l)" -eq 1 ]; then
         echo "FREQTRADE_MODE=$MODE" >> "$GITHUB_ENV"
-        echo -e "\n$hr\nFREQTRADE_MODE set to $MODE\n$hr"
+        echo -e "\n$hr\nFREQTRADE_MODE set to $MODE\n"
         exit 0
       fi
     
@@ -634,7 +634,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
 
   echo -e "\n🚀 All files updated (forced overwrite)!"
   echo "FREQTRADE_MODE=$MODE" >> "$GITHUB_ENV"
-  echo -e "\n$hr\nFREQTRADE_MODE set to $MODE\n$hr"
+  echo -e "\n$hr\nFREQTRADE_MODE set to $MODE\n"
 
 else
 
