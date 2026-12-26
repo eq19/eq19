@@ -33,6 +33,15 @@ concurrency:
 permissions:
   actions: read
 
+# 🕸️ Global Environment
+env:
+  REMOVE_RUNNER: 'false'
+  SCORE: ${{ vars.SCORE }}
+  RUN_MODE: ${{ inputs.RUN_MODE }}
+  GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+  RUNNER_TITLE: "Google-optimized-instance"
+  TARGET_REPOSITORY: ${{ vars.TARGET_REPOSITORY }}
+  
 jobs:
   feeding:
     runs-on: ubuntu-latest
@@ -43,12 +52,6 @@ jobs:
 
     env:
       JOBS_ID: 1
-      REMOVE_RUNNER: 'false'
-      SCORE: ${{ vars.SCORE }}
-      RUN_MODE: ${{ inputs.RUN_MODE }}
-      GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
-      RUNNER_TITLE: "Google-optimized-instance"
-      TARGET_REPOSITORY: ${{ vars.TARGET_REPOSITORY }}
 
     steps:
       - name: 📥 Checkout Repo
