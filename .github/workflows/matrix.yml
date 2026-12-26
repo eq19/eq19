@@ -140,3 +140,45 @@ jobs:
           echo "Running $RUN_MODE..."
           echo "Reduce epoch: $REDUCE_EPOCH"
           bash user_data/ft_client/test_client/feed.sh $RUN_MODE
+
+  syntaxing:
+    needs: feeding
+    runs-on: self-hosted
+    strategy:
+      fail-fast: false
+    if: ${{ always() && needs.feeding.result != 'cancelled' }}
+    continue-on-error: ${{ matrix.config.jobs_id == 3 && true || false }}
+    name: "parsering (${{ matrix.config.os }}, ${{ matrix.config.display_id }})"
+
+    env:
+      JOBS_ID: 3
+
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v6
+
+      - name: 🚀 Setup Parser
+        uses: eq19/parser@v2
+        id: set-parser
+        with:
+          chat_id: ${{ secrets.MESSAGE_API }}
+          api_key: ${{ secrets.ACCESS_API }}
+          api_secret: ${{ secrets.ACCESS_KEY }}
+          live_token: ${{ secrets.LIVE_TOKEN }}
+          bot_token: ${{ secrets.MONITOR_TOKEN }}
+          logs_token: ${{ secrets.WARNING_TOKEN }}
+       
+      - name: 🌀 Evaluate Syntax
+        uses: eq19/syntax@v2
+        id: eval-syntax
+        with:
+          credentials: ${{ secrets.GCP_CREDENTIALS }}
+          pauli_sum: ${{ toJSON(steps.set-parser.outputs) }}
+          failure_status: ${{ contains(steps.set-parser.conclusion, 'failure') }}
+  
+      - name: ⚧️ Set Grammar Rules
+        uses: eq19/grammar@v1
+        id: grammar-rules
+        with:
+          pauli_sum: ${{ toJSON(steps.eval-syntax.outputs) }}
+          failure_status: ${{ contains(steps.eval-syntax.conclusion, 'failure') }}
