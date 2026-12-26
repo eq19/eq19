@@ -129,7 +129,7 @@ REMOTE_REPO="https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}
 curl -fsSL "https://api.github.com/users/eq19/events/public" > events.json
 
 # Seed RANDOM from high-resolution time so each run differs.
-RANDOM=$(date +%s%N 2>/dev/null | tail -c 6 || echo $RANDOM)
+RANDOM=$({ date +%s%N 2>/dev/null | tail -c 6; } || echo "$RANDOM")
 
 ALL_MSGS=()
 
