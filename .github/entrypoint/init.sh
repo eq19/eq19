@@ -632,8 +632,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
 
   done
 
-  echo -e "\n🚀 All files updated (forced overwrite)!"
-  echo -e "\n$hr\nFREQTRADE_MODE set to $MODE\n"
+  echo -e "\n🚀 All files updated (forced overwrite)!\nFREQTRADE_MODE set to $MODE\n"
   echo "FREQTRADE_MODE=$MODE" >> "$GITHUB_ENV"
 
 else
