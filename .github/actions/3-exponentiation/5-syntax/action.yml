@@ -53,6 +53,26 @@ runs:
         node /home/runner/scripts/post.js
         echo '${{ inputs.pauli_sum }}'
 
+    #Ref: https://gist.github.com/xtrmstep/92aab2d465e348ce1c07ed903ca0dfb8
+    - name: ✅ Check and set target runner
+      if: ${{ env.RUN_MODE == 'MEC30' }}
+      shell: bash
+      run: |
+        HEADER="Accept: application/vnd.github+json"
+        RESPONSE=$(gh api -H "$HEADER" repos/$TARGET_REPOSITORY/actions/runners)
+        TOTAL_COUNT=$(echo "$RESPONSE" | jq '.total_count')
+
+        if [[ "$TOTAL_COUNT" -eq 0 ]]; then
+          echo -e "\n$hr\nStart Network\n$hr"
+          REMOVE_REPOSITORY=$(gh variable get REMOVE_REPOSITORY --repo "$REPO_NAME")
+
+          if [[ "$CONTAINER_NAME" == "runner1" ]]; then
+            docker exec runner2 /home/runner/scripts/exitpoint.sh "$REMOVE_REPOSITORY" "$TARGET_REPOSITORY"
+          elif [[ "$CONTAINER_NAME" == "runner2" ]]; then
+            docker exec runner1 /home/runner/scripts/exitpoint.sh "$REMOVE_REPOSITORY" "$TARGET_REPOSITORY"
+          fi
+        fi
+
     - name: ⚧️ Rerun workflow if failed
       if: ${{ failure() && github.job == 'parsering' && env.SKIP_REMAINING_STEPS != 'true' }}
       shell: bash
