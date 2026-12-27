@@ -308,6 +308,8 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
 
       echo -e "\n$hr\nFREQTRADE_MODE set to $MODE\n"
       echo "FREQTRADE_MODE=$MODE" >> "$GITHUB_ENV"
+      EXCHANGE_LIVE="/home/runner/data_live/config_examples/config_exchange.example.json"
+      docker exec mydb sed -i "s|your_exchange_secret|$ACCESS_KEY|g" $EXCHANGE_LIVE
       exit 0
 
     fi
