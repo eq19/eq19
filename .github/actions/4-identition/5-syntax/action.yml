@@ -66,6 +66,7 @@ runs:
       run: |
         runner_temp="${RUNNER_TEMP//\\//}"
         workspace="${GITHUB_WORKSPACE//\\//}"
+        drive=/$(echo "$GITHUB_WORKSPACE" | cut -c1 | tr '[:upper:]' '[:lower:]') 
 
         cd "$runner_temp"
         rm -rf gh-base gh-source
@@ -84,7 +85,6 @@ runs:
           find . -mindepth 1 -not -path "./.git/*" -not -name ".git" -delete
           shopt -s dotglob && mv -f "$runner_temp"/gh-source/* .
         else
-          drive=/$(echo "$GITHUB_WORKSPACE" | cut -c1 | tr '[:upper:]' '[:lower:]') 
           export PATH="$drive/a/_actions/eq19/eq19/v2/.github/entrypoint:$PATH"
           bash gist.sh "${BASE}" '$(pwd)"
           if [[ "${WIKI}" != "${BASE}" ]]; then
