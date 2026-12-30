@@ -59,6 +59,9 @@ runs:
     - name: ⚧️ Prepare workspace
       if: ${{ env.PASS == 'true' }}
       shell: bash
+      env:
+        BASE: "https://github.com/eq19/eq19.github.io.wiki.git"
+        WIKI: "https://github.com/${{ env.TARGET_REPOSITORY }}.wiki.git"      
       run: |
         runner_temp="${RUNNER_TEMP//\\//}"
         workspace="${GITHUB_WORKSPACE//\\//}"
@@ -75,9 +78,16 @@ runs:
         done
 
         cd "$workspace"
-        #find -not -path "./.git/*" -not -name ".git" -delete
-        find . -mindepth 1 -not -path "./.git/*" -not -name ".git" -delete
-        shopt -s dotglob && mv -f "$runner_temp"/gh-source/* .
+        if [[ "$SKIP_REMAINING_STEPS" != "true" ]]; then
+          #find -not -path "./.git/*" -not -name ".git" -delete
+          find . -mindepth 1 -not -path "./.git/*" -not -name ".git" -delete
+          shopt -s dotglob && mv -f "$runner_temp"/gh-source/* .
+        else
+          export PATH=/Users/runner/work/_actions/eq19/eq19/v2/.github/entrypoint:$PATH && bash gist.sh ${BASE} $(pwd)
+          if [[ "${WIKI}" != "${BASE}" ]]; then
+            find . -type d -name "$(yq '.span' _config.yml)" -prune -exec sh -c 'gist.sh ${WIKI} "$1"' sh {} \;
+          fi
+        fi
 
         echo -e "\n$hr\nCONFIG\n$hr" && cat _config.yml
         echo -e "\n$hr\nWORKSPACE\n$hr" && ls -alR .
