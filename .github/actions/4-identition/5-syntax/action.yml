@@ -61,7 +61,8 @@ runs:
       shell: bash
       env:
         BASE: "https://github.com/eq19/eq19.github.io.wiki.git"
-        WIKI: "https://github.com/${{ env.TARGET_REPOSITORY }}.wiki.git"      
+        WIKI: "https://github.com/${{ env.TARGET_REPOSITORY }}.wiki.git"
+        REPO: "https://${{ env.GITHUB_ACTOR }}:${{ env.GH_TOKEN }}@github.com/${{ env.TARGET_REPOSITORY }}.git"
       run: |
         runner_temp="${RUNNER_TEMP//\\//}"
         workspace="${GITHUB_WORKSPACE//\\//}"
@@ -69,7 +70,7 @@ runs:
         cd "$runner_temp"
         rm -rf gh-base gh-source
         git clone https://github.com/eq19/feed gh-base
-        git clone --single-branch --branch gh-source $TARGET_REPO gh-source
+        git clone --single-branch --branch gh-source $REPO gh-source
 
         cd gh-source && rm -rf .git
         # merge only the portions that we need
