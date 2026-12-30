@@ -28,7 +28,32 @@ runs:
   using: composite
   
   steps:
-    # See: https://github.com/svopper/munaiah-analyser/blob/18cb09be3a343a051239d5b6378ed7524dad3147/out/groonga/grntest/.github_workflows_windows.yml#L50
+    - name: ⚧️ Prepare workspace
+      if: ${{ env.PASS == 'true' }}
+      shell: bash
+      run: |
+        runner_temp="${RUNNER_TEMP//\\//}"
+        workspace="${GITHUB_WORKSPACE//\\//}"
+
+        cd "$runner_temp"
+        rm -rf gh-base gh-source
+        git clone https://github.com/eq19/feed gh-base
+        git clone --single-branch --branch gh-source $TARGET_REPO gh-source
+
+        cd gh-source && rm -rf .git
+        # merge only the portions that we need
+        for d in Gemfile assets _sass _plugins _layouts _includes; do
+          rm -rf "$d" && mv -f "$runner_temp/gh-base/$d" .
+        done
+
+        cd "$workspace"
+        #find -not -path "./.git/*" -not -name ".git" -delete
+        find . -mindepth 1 -not -path "./.git/*" -not -name ".git" -delete
+        shopt -s dotglob && mv -f "$runner_temp"/gh-source/* .
+
+        echo -e "\n$hr\nCONFIG\n$hr" && cat _config.yml
+        echo -e "\n$hr\nWORKSPACE\n$hr" && ls -alR .
+
     - name: 💎 Setup Ruby
       uses: ruby/setup-ruby@v1
       if: ${{ env.PASS == 'true' }}
