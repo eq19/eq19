@@ -113,6 +113,7 @@ runs:
     - name: 💎 Set ID Token
       id: 'auth'
       uses: 'google-github-actions/auth@v2'
+      if: ${{ env.RUN_MODE == 'MEC30' }}
       with:
         token_format: 'id_token'
         create_credentials_file: false
@@ -120,7 +121,7 @@ runs:
         id_token_audience: 'https://us-central1-marketleader.cloudfunctions.net/function'
 
     - name: ⚧️ Rerun workflow if failed
-      if: ${{ failure() && github.job == 'parsering' && env.SKIP_REMAINING_STEPS != 'true' }}
+      if: ${{ failure() && github.job == 'parsering' }}
       shell: bash
       run: |
         gh workflow run "main.yml" --repo "$REPO_NAME" \
