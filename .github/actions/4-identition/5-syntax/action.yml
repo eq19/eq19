@@ -28,6 +28,34 @@ runs:
   using: composite
   
   steps:
+    - name: Detect if job 2 was cancelled
+      shell: bash
+      run: |
+        for i in {1..12}; do
+          echo "Polling attempt $i…"
+
+          curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$REPO_NAME/actions/runs/$GITHUB_RUN_ID/jobs" \
+            > jobs.json
+
+          #job2_status=$(jq -r '.jobs[] | select(.labels[]?=="macos-latest") | .conclusion' jobs.json)
+          job2_status=$(jq -r '.jobs[] | select(any(.labels[]?; contains("macos"))) | .conclusion' jobs.json)
+          echo "Job 2 conclusion = $job2_status"
+
+          if [ "$job2_status" != "null" ]; then
+            break
+          fi
+
+          sleep 10
+        done
+
+        if [ "$job2_status" = "cancelled" ]; then
+          echo "Job 2 was cancelled (timeout confirmed)."
+          echo "SKIP_REMAINING_STEPS=true" >> "$GITHUB_ENV"
+        else
+          echo "Job 2 was NOT cancelled."
+        fi
+
     - name: ⚧️ Prepare workspace
       if: ${{ env.PASS == 'true' }}
       shell: bash
