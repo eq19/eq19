@@ -61,8 +61,8 @@ runs:
       shell: bash
       env:
         BASE: "https://github.com/eq19/eq19.github.io.wiki.git"
+        REPO: "https://github.com/${{ env.TARGET_REPOSITORY }}.git"
         WIKI: "https://github.com/${{ env.TARGET_REPOSITORY }}.wiki.git"
-        REPO: "https://${{ env.GITHUB_ACTOR }}:${{ env.GH_TOKEN }}@github.com/${{ env.TARGET_REPOSITORY }}.git"
       run: |
         runner_temp="${RUNNER_TEMP//\\//}"
         workspace="${GITHUB_WORKSPACE//\\//}"
