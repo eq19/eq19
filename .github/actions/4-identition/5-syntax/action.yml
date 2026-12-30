@@ -75,23 +75,22 @@ runs:
         git clone https://github.com/eq19/feed gh-base
         git clone --single-branch --branch gh-source $REPO gh-source
 
-        cd gh-source && rm -rf .git
-        # merge only the portions that we need
-        for d in Gemfile assets _sass _plugins _layouts _includes; do
-          rm -rf "$d" && mv -f "$runner_temp/gh-base/$d" .
-        done
-
         cd "$workspace"
-        if [[ "$SKIP_REMAINING_STEPS" != "true" ]]; then
+        if [[ "$SKIP_REMAINING_STEPS" != "true" ]]; then  
           #find -not -path "./.git/*" -not -name ".git" -delete
           find . -mindepth 1 -not -path "./.git/*" -not -name ".git" -delete
-          shopt -s dotglob && mv -f "$runner_temp"/gh-source/* .
+          shopt -s dotglob && rm -rf "$runner_temp"/gh-source/.git && mv -f "$runner_temp"/gh-source/* .
         else
           bash gist.sh "${BASE}" '$(pwd)"
           if [[ "${WIKI}" != "${BASE}" ]]; then
             find . -type d -name "$(yq '.span' _config.yml)" -prune -exec sh -c 'gist.sh ${WIKI} "$1"' sh {} \;
           fi
         fi
+
+        # merge only the portions that we need
+        for d in Gemfile assets _sass _plugins _layouts _includes; do
+          rm -rf "$d" && mv -f "$runner_temp/gh-base/$d" .
+        done
 
         echo -e "\n$hr\nCONFIG\n$hr" && cat _config.yml
         echo -e "\n$hr\nWORKSPACE\n$hr" && ls -alR .
