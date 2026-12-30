@@ -57,7 +57,7 @@ runs:
         fi
 
     - name: ⚧️ Prepare workspace
-      if: ${{ env.PASS == 'true' }}
+      if: ${{ env.RUN_MODE == 'MEC30' }}
       shell: bash
       env:
         BASE: "https://github.com/eq19/eq19.github.io.wiki.git"
@@ -97,7 +97,7 @@ runs:
 
     - name: 💎 Setup Ruby
       uses: ruby/setup-ruby@v1
-      if: ${{ env.PASS == 'true' }}
+      if: ${{ env.RUN_MODE == 'MEC30' }}
       with:
         cache-version: 1
         rubygems: default
@@ -106,7 +106,7 @@ runs:
 
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@v6
-      if: ${{ env.PASS == 'true' }}
+      if: ${{ env.RUN_MODE == 'MEC30' }}
       with:
         dotnet-version: 8.0.x
 
