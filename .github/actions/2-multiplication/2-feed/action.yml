@@ -11,9 +11,6 @@ inputs:
   image_name:
     description: "Name for the container to be created."
     required: false
-  action_path:
-    description: 'The action path'
-    required: false
 
 outputs:
   variables:
