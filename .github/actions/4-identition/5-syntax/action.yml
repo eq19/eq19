@@ -92,7 +92,6 @@ runs:
           rm -rf "$d" && mv -f "$runner_temp/gh-base/$d" .
         done
 
-        echo -e "\n$hr\nCONFIG\n$hr" && cat _config.yml
         echo -e "\n$hr\nWORKSPACE\n$hr" && ls -alR .
 
     - name: 💎 Setup Ruby
