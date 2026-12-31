@@ -104,22 +104,6 @@ runs:
         bundler-cache: true
         ruby-version: '3.3'
 
-    - name: Setup .NET SDK
-      uses: actions/setup-dotnet@v6
-      if: ${{ env.RUN_MODE == 'MEC30' }}
-      with:
-        dotnet-version: 8.0.x
-
-    - name: 💎 Set ID Token
-      id: 'auth'
-      uses: 'google-github-actions/auth@v2'
-      if: ${{ env.RUN_MODE == 'MEC30' }}
-      with:
-        token_format: 'id_token'
-        create_credentials_file: false
-        credentials_json: ${{ inputs.credentials }}
-        id_token_audience: 'https://us-central1-marketleader.cloudfunctions.net/function'
-
     - name: ⚧️ Rerun workflow if failed
       if: ${{ failure() && github.job == 'parsering' }}
       shell: bash
