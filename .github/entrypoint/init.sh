@@ -637,7 +637,7 @@ elif [[ "${JOBS_ID}" == "3" ]]; then
 else
 
   # Get the config value and save to file.json
-  find . -mindepth 1 -not -path "./.git/*" -not -name ".git" -delete
+  find . -mindepth 1 -not -path "./.git/*" -not -name ".git" -not -name ".jekyll-metadata" -delete
   gh variable get JEKYLL_CONFIG --repo "$GITHUB_REPOSITORY" > _config.yml
             
   echo -e "\n$hr\nCONFIG\n$hr" && cat _config.yml
