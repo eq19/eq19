@@ -65,7 +65,7 @@ runs:
         fi
 
         # merge only the portions that we need
-        for d in Gemfile assets _sass _plugins _layouts _includes .gitignore; do
+        for d in Gemfile assets _sass _plugins _layouts _includes .gitignore .prettierignore; do
           rm -rf "$d" && mv -f "$runner_temp/gh-base/$d" .
         done
 
