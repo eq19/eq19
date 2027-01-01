@@ -69,7 +69,13 @@ runs:
           rm -rf "$d" && mv -f "$runner_temp/gh-base/$d" .
         done
 
-        mkdir -p _data && mv -f *.json _data/
+        mkdir -p _data
+        shopt -s nullglob
+        json_files=(*.json)
+        if (( ${#json_files[@]} > 0)); then
+          mv -f "${json_files[@]}" _data/
+        fi
+
         gh variable get ORGS_JSON --repo "$GITHUB_REPOSITORY" > _data/orgs.json
         echo -e "\n$hr\nWORKSPACE\n$hr" && ls -alR .
 
