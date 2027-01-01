@@ -53,10 +53,11 @@ runs:
         job2_conclusion=$(jq -r '.jobs[] | select(any(.labels[]?; contains("macos"))) | .conclusion' jobs.json)
 
         cd "$workspace"
+        shopt -s nullglob
         if [ "$job2_conclusion" == "success" ]; then
           rm -rf "$runner_temp"/gh-source/.git
           rm -f "$runner_temp"/gh-source/_commit.yml
-          shopt -s dotglob && mv -f "$runner_temp"/gh-source/* .
+          mv -f "$runner_temp"/gh-source/* .
         else
           bash gist.sh "$BASE" "$PWD"
           if [[ "${WIKI}" != "${BASE}" ]]; then
@@ -65,12 +66,10 @@ runs:
         fi
 
         # merge only the portions that we need
-        for d in Gemfile assets _sass _drafts _plugins _layouts _includes .gitignore .prettierignore; do
+        for d in Gemfile assets _sass _data _drafts _plugins _layouts _includes .gitignore .prettierignore; do
           rm -rf "$d" && mv -f "$runner_temp/gh-base/$d" .
         done
 
-        mkdir -p _data
-        shopt -s nullglob
         json_files=(*.json)
         if (( ${#json_files[@]} > 0)); then
           mv -f "${json_files[@]}" _data/
