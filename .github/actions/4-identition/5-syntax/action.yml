@@ -55,7 +55,7 @@ runs:
         cd "$workspace"
         shopt -s nullglob
         if [ "$job2_conclusion" == "success" ]; then
-          rm -rf "$runner_temp"/gh-source/.git
+          rm -rf "$runner_temp"/gh-source/.git "$runner_temp"/gh-source/.jekyll-metadata
           rm -f "$runner_temp"/gh-source/_commit.yml
           mv -f "$runner_temp"/gh-source/* .
         else
