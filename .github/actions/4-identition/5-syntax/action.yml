@@ -59,10 +59,7 @@ runs:
           rm -f "$runner_temp"/gh-source/_commit.yml
           mv -f "$runner_temp"/gh-source/* .
         else
-          rm -rf "$runner_temp"/gh-source/.git "$runner_temp"/gh-source/.jekyll-metadata
-          rm -f "$runner_temp"/gh-source/_commit.yml
-          mv -f "$runner_temp"/gh-source/* .
-          #bash gist.sh "$BASE" "$PWD"
+          bash gist.sh "$BASE" "$PWD"
           if [[ "${WIKI}" != "${BASE}" ]]; then
             find . -type d -name "$(yq '.span' _config.yml)" -prune -exec sh -c 'gist.sh ${WIKI} "$1"' sh {} \;
           fi
